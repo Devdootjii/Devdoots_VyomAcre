@@ -198,7 +198,8 @@ Base URL: `https://devdoots-vyomacre-y0gr.onrender.com` — interactive docs at 
 | PATCH | `/api/roofs/{id}/verify`, `/api/roofs/{id}/reject`, `/api/roofs/{id}/status` | admin |
 | POST | `/api/lease-requests` | seeker |
 | GET | `/api/lease-requests/mine` | seeker |
-| PATCH | `/api/lease-requests/{id}` | owner — body `{"status": "accepted" \| "rejected"}` |
+| PATCH | `/api/lease-requests/{id}` | owner — body `{"status": "accepted" \| "rejected"}`, plus optional `monthly_rent`, `lease_months`, `start_date` |
+| GET | `/api/lease-requests/{id}/agreement` | owner of the roof, the seeker who sent it, or admin |
 | GET | `/api/admin/roofs`, `/api/admin/stats` | admin |
 | POST | `/api/ai/ask` | public |
 

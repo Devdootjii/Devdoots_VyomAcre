@@ -112,8 +112,17 @@ export const askAI = async (question, context = 'landing') => {
 };
 
 // Owner accepts/rejects a lease request — PATCH /api/lease-requests/{id}
-export const updateLeaseRequest = async (id, status) => {
-  const res = await apiClient.patch(`/api/lease-requests/${id}`, { status });
+// `terms` is optional and owner-only: { monthly_rent, lease_months, start_date }.
+// Sending only `status` behaves exactly as before.
+export const updateLeaseRequest = async (id, status, terms = {}) => {
+  const res = await apiClient.patch(`/api/lease-requests/${id}`, { status, ...terms });
+  return res.data;
+};
+
+// Everything the agreement page needs — GET /api/lease-requests/{id}/agreement
+// Readable by the roof's owner, the seeker who sent the request, or an admin.
+export const getAgreement = async (leaseId) => {
+  const res = await apiClient.get(`/api/lease-requests/${leaseId}/agreement`);
   return res.data;
 };
 

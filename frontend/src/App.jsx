@@ -20,6 +20,7 @@ import About from './components/About';
 import Help from './components/Help';
 import ScrollToTop from './components/ScrollToTop';
 import AdminPanel from './components/AdminPanel';
+import Agreement from './components/Agreement';
 
 const PlaceholderPage = ({ title, message }) => (
   <div className="min-h-screen bg-[#050A08] px-6 py-20 text-white">
@@ -131,10 +132,9 @@ const App = () => {
               <Route
                 path="/agreement/:id"
                 element={
-                  <PlaceholderPage
-                    title="Agreement"
-                    message="Agreement page is being integrated."
-                  />
+                  <ProtectedRoute>
+                    <Agreement />
+                  </ProtectedRoute>
                 }
               />
 

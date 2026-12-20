@@ -37,10 +37,18 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from database import get_db
-from auth_dependency import require_owner, require_seeker
+from auth_dependency import get_current_user, require_owner, require_seeker
 from auth_models import User
 from models import LeaseRequest, LeaseStatusEnum, RoofListing, RoofStatusEnum
-from schemas import LeaseRequestCreate, LeaseRequestOut, LeaseRequestStatusUpdate
+from schemas import (
+    AgreementOut,
+    AgreementParty,
+    AgreementRoof,
+    AgreementTerms,
+    LeaseRequestCreate,
+    LeaseRequestOut,
+    LeaseRequestStatusUpdate,
+)
 from utils.response_helper import error_response, success_response
 
 logger = logging.getLogger("vyomacre.lease_api")
@@ -242,6 +250,16 @@ def update_lease_request_status(
 
         lease_request.status = LeaseStatusEnum(payload.status.value)
 
+        # Agreement terms are optional and owner-only. Sent either with the
+        # accept call or later from /agreement/{id} — only overwrite what
+        # was actually provided, so a plain accept never wipes existing terms.
+        if payload.monthly_rent is not None:
+            lease_request.monthly_rent = payload.monthly_rent
+        if payload.lease_months is not None:
+            lease_request.lease_months = payload.lease_months
+        if payload.start_date is not None:
+            lease_request.start_date = payload.start_date
+
         if lease_request.status == LeaseStatusEnum.accepted:
             roof.status = RoofStatusEnum.leased
 
@@ -259,6 +277,96 @@ def update_lease_request_status(
         logger.exception("Database error while updating lease request %s", lease_request_id)
         return error_response(
             message="Failed to update the lease request due to a database error.",
+            code=500,
+            error_details={"reason": str(db_err.__class__.__name__)},
+        )
+
+@router.get("/{lease_request_id}/agreement")
+def get_lease_agreement(
+    lease_request_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Everything the agreement page needs, in one call.
+
+    Who can read it: the roof's owner, the seeker who sent the request, or an
+    admin. Nobody else — this carries both parties' contact details.
+
+    Only an accepted lease has an agreement. A pending or rejected request
+    returns 409 with a message the UI can show as-is.
+    """
+    try:
+        lease = db.query(LeaseRequest).filter(LeaseRequest.id == lease_request_id).first()
+        if lease is None:
+            return error_response(message="Lease request not found.", code=404)
+
+        roof = db.query(RoofListing).filter(RoofListing.id == lease.roof_id).first()
+        if roof is None:
+            return error_response(message="The roof for this lease no longer exists.", code=404)
+
+        role = getattr(current_user.role, "value", current_user.role)
+        is_owner = roof.phone_number == current_user.phone
+        is_seeker = lease.seeker_id is not None and lease.seeker_id == current_user.id
+        is_admin = role == "admin"
+
+        if not (is_owner or is_seeker or is_admin):
+            return error_response(
+                message="You do not have access to this agreement.",
+                code=403,
+            )
+
+        if lease.status != LeaseStatusEnum.accepted:
+            return error_response(
+                message="An agreement is created only after the owner accepts the request.",
+                code=409,
+                error_details={"status": lease.status.value},
+            )
+
+        seeker_user = None
+        if lease.seeker_id is not None:
+            seeker_user = db.query(User).filter(User.id == lease.seeker_id).first()
+
+        total = None
+        if lease.monthly_rent is not None and lease.lease_months is not None:
+            total = lease.monthly_rent * lease.lease_months
+
+        agreement = AgreementOut(
+            agreement_no=f"VA-{lease.created_at.year}-{str(lease.id)[:6].upper()}",
+            status=lease.status.value,
+            created_at=lease.created_at,
+            accepted_on=lease.updated_at,
+            lease_id=lease.id,
+            roof=AgreementRoof(
+                id=roof.id,
+                roof_type=roof.roof_type,
+                area_sqft=roof.area_sqft,
+                latitude=roof.latitude,
+                longitude=roof.longitude,
+                verification_status=getattr(roof.verification_status, "value", roof.verification_status),
+                gee_estimated_area_sqft=roof.gee_estimated_area_sqft,
+            ),
+            owner=AgreementParty(name=roof.owner_name, phone=roof.phone_number),
+            seeker=AgreementParty(
+                name=(seeker_user.name if seeker_user else lease.company_name),
+                phone=(seeker_user.phone if seeker_user else None),
+                email=(seeker_user.email if seeker_user else None),
+            ),
+            terms=AgreementTerms(
+                monthly_rent=lease.monthly_rent,
+                lease_months=lease.lease_months,
+                start_date=lease.start_date,
+                total_payable=total,
+            ),
+            can_edit=is_owner or is_admin,
+        )
+
+        return success_response(message="Agreement fetched.", data=agreement, code=200)
+
+    except SQLAlchemyError as db_err:
+        logger.exception("Database error while building agreement for lease %s", lease_request_id)
+        return error_response(
+            message="Failed to build the agreement due to a database error.",
             code=500,
             error_details={"reason": str(db_err.__class__.__name__)},
         )
