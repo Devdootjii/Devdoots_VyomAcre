@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from config import settings
 from database import Base, engine
+from schema_guard import ensure_schema
 from routes import admin_api, ai_api, auth_api, lease_api, roof_api, zone_api
 from utils.response_helper import error_response, success_response
 
@@ -96,6 +97,14 @@ def on_startup():
     # better long-term answer once the schema needs to evolve without a
     # full redeploy wipe, but that's out of scope for the hackathon.
     Base.metadata.create_all(bind=engine)
+
+    # create_all() above only creates missing TABLES. Columns added to an
+    # existing table are handled here, so a deploy can never run against a
+    # database that is one column behind (see schema_guard.py for why this
+    # matters). Idempotent and never fatal.
+    added = ensure_schema()
+    if added:
+        logger.info("Startup schema guard added: %s", ", ".join(added))
 
 
 @app.get("/", tags=["Health"])
