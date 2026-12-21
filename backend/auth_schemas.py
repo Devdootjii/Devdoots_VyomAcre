@@ -12,7 +12,9 @@ import uuid
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field, field_validator
+from typing import Optional
+
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class SignupRole(str, Enum):
@@ -84,9 +86,23 @@ class UserPublic(BaseModel):
 # ---------------------------------------------------------------------------
 
 class GoogleLoginRequest(BaseModel):
-    """Payload for POST /api/auth/google — the ID token from Google Identity Services."""
+    """
+    Payload for POST /api/auth/google.
 
-    credential: str = Field(..., min_length=20)
+    Either shape is accepted:
+      credential   — an ID token (Google's own rendered button)
+      access_token — an OAuth access token (our own styled button)
+    Exactly one is required.
+    """
+
+    credential: Optional[str] = Field(None, min_length=20)
+    access_token: Optional[str] = Field(None, min_length=20)
+
+    @model_validator(mode="after")
+    def _one_of(self):
+        if not self.credential and not self.access_token:
+            raise ValueError("Send either credential or access_token.")
+        return self
 
 
 class ForgotPasswordRequest(BaseModel):

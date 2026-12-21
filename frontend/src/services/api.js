@@ -135,8 +135,9 @@ export const getAuthCapabilities = async () => {
   return res.data;
 };
 
-export const googleLogin = async (credential) => {
-  const res = await apiClient.post('/api/auth/google', { credential });
+export const googleLogin = async (payload) => {
+  // payload is { access_token } from the OAuth token client, or { credential }
+  const res = await apiClient.post('/api/auth/google', payload);
   const result = res.data;
   const token = result?.data?.token || result?.token;
   const user = result?.data?.user || result?.user;
