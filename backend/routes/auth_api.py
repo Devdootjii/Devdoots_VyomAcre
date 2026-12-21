@@ -147,6 +147,7 @@ def get_me(current_user: User = Depends(get_current_user)):
 # ---------------------------------------------------------------------------
 
 GOOGLE_TOKENINFO = "https://oauth2.googleapis.com/tokeninfo?id_token="
+GOOGLE_USERINFO = "https://www.googleapis.com/oauth2/v3/userinfo"
 
 
 def _verify_google_token(credential: str) -> dict | None:
@@ -175,6 +176,27 @@ def _verify_google_token(credential: str) -> dict | None:
     return info
 
 
+def _verify_google_access_token(access_token: str) -> dict | None:
+    """
+    Same job as _verify_google_token, for the OAuth access token our own
+    button produces. Google's userinfo endpoint only answers for a token
+    issued to *this* app, so the audience check is implicit.
+    """
+    request = urllib.request.Request(
+        GOOGLE_USERINFO, headers={"Authorization": f"Bearer {access_token}"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, ValueError, TimeoutError):
+        logger.warning("Google access-token verification failed")
+        return None
+
+    if not info.get("email") or str(info.get("email_verified", "")).lower() != "true":
+        return None
+    return info
+
+
 @router.post("/google")
 def google_login(payload: GoogleLoginRequest, db: Session = Depends(get_db)):
     """
@@ -190,7 +212,11 @@ def google_login(payload: GoogleLoginRequest, db: Session = Depends(get_db)):
             code=503,
         )
 
-    info = _verify_google_token(payload.credential)
+    if payload.access_token:
+        info = _verify_google_access_token(payload.access_token)
+    else:
+        info = _verify_google_token(payload.credential)
+
     if info is None:
         return error_response(message="Could not verify that Google account.", code=401)
 

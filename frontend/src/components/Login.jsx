@@ -94,11 +94,11 @@ const Login = () => {
     else navigate('/seeker-dashboard');
   };
 
-  const handleGoogle = async (credential) => {
+  const handleGoogle = async (payload) => {
     setError('');
     try {
       setLoading(true);
-      const response = await googleLogin(credential);
+      const response = await googleLogin(payload);
       goToDashboard(response?.data?.user || response?.user);
     } catch (err) {
       setError(String(err?.response?.data?.message || 'Google sign-in failed. Please try again.'));
