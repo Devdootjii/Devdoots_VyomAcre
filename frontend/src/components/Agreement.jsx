@@ -25,6 +25,34 @@ const ROOF_TYPE_LABEL = {
   tin: 'Tin sheet',
 };
 
+
+/* Turns whatever came back into something a human can act on.
+   The backend uses { message }, FastAPI's own 404 uses { detail }, and a
+   blocked/CORS failure has no response at all — each is shown differently
+   so the cause is obvious instead of a generic "could not load". */
+function describeError(err) {
+  const res = err?.response;
+  if (!res) {
+    return 'Could not reach the server. Check your connection and try again.';
+  }
+  const status = res.status;
+  const backendMessage = res.data?.message || res.data?.detail;
+
+  if (status === 404) {
+    return backendMessage
+      ? `${backendMessage} (HTTP 404)`
+      : 'This agreement was not found. The backend may not have the agreement endpoint deployed yet (HTTP 404).';
+  }
+  if (status === 403) return backendMessage || 'You do not have access to this agreement.';
+  if (status === 409) return backendMessage || 'An agreement is created only after the owner accepts.';
+  if (status >= 500) {
+    return backendMessage
+      ? `${backendMessage} (HTTP ${status})`
+      : `The server hit an error (HTTP ${status}). Please try again in a minute.`;
+  }
+  return backendMessage ? `${backendMessage} (HTTP ${status})` : `Could not load this agreement (HTTP ${status}).`;
+}
+
 /* ------------------------------------------------------------------ */
 /* page                                                                */
 /* ------------------------------------------------------------------ */
@@ -55,10 +83,7 @@ export default function Agreement() {
         setStartDate(payload?.terms?.start_date ?? '');
       } catch (err) {
         if (!alive) return;
-        setError(
-          err?.response?.data?.message ||
-            'Could not load this agreement. It may not exist, or you may not have access to it.'
-        );
+        setError(describeError(err));
       } finally {
         if (alive) setLoading(false);
       }
