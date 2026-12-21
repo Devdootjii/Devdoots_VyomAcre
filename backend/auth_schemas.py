@@ -77,3 +77,26 @@ class UserPublic(BaseModel):
     role: str
 
     model_config = {"from_attributes": True}
+
+
+# ---------------------------------------------------------------------------
+# Google sign-in + password reset (Dec 2026)
+# ---------------------------------------------------------------------------
+
+class GoogleLoginRequest(BaseModel):
+    """Payload for POST /api/auth/google — the ID token from Google Identity Services."""
+
+    credential: str = Field(..., min_length=20)
+
+
+class ForgotPasswordRequest(BaseModel):
+    """Payload for POST /api/auth/forgot-password."""
+
+    email: str = Field(..., min_length=3, max_length=255)
+
+
+class ResetPasswordRequest(BaseModel):
+    """Payload for POST /api/auth/reset-password."""
+
+    token: str = Field(..., min_length=10, max_length=200)
+    new_password: str = Field(..., min_length=6, max_length=128)

@@ -47,6 +47,26 @@ class Settings(BaseSettings):
     # credentials (cookies/auth headers) are involved.
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # --- Google sign-in (optional) ---
+    # The OAuth client id from Google Cloud Console. When empty, the
+    # "Continue with Google" button is hidden and /api/auth/google returns a
+    # clear "not configured" error instead of failing in a confusing way.
+    GOOGLE_CLIENT_ID: str = ""
+
+    # --- Password reset by email (optional) ---
+    # SMTP credentials. Leave empty and the forgot-password endpoint still
+    # answers politely but sends nothing — the UI then points people at
+    # WhatsApp instead of pretending an email went out.
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_NAME: str = "VyomAcre"
+
+    # Base URL used to build the reset link inside the email.
+    APP_BASE_URL: str = "https://devdoots-vyom-acre-nine.vercel.app"
+    PASSWORD_RESET_MINUTES: int = 30
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

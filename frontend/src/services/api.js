@@ -127,3 +127,33 @@ export const getAgreement = async (leaseId) => {
 };
 
 export default apiClient;
+
+// --- Google sign-in + password reset (Dec 2026) ---
+
+export const getAuthCapabilities = async () => {
+  const res = await apiClient.get('/api/auth/capabilities');
+  return res.data;
+};
+
+export const googleLogin = async (credential) => {
+  const res = await apiClient.post('/api/auth/google', { credential });
+  const result = res.data;
+  const token = result?.data?.token || result?.token;
+  const user = result?.data?.user || result?.user;
+  if (token) localStorage.setItem('vyomacre_token', token);
+  if (user) localStorage.setItem('vyomacre_user', JSON.stringify(user));
+  return result;
+};
+
+export const forgotPassword = async (email) => {
+  const res = await apiClient.post('/api/auth/forgot-password', { email });
+  return res.data;
+};
+
+export const resetPassword = async (token, newPassword) => {
+  const res = await apiClient.post('/api/auth/reset-password', {
+    token,
+    new_password: newPassword,
+  });
+  return res.data;
+};

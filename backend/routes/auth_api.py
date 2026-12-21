@@ -5,7 +5,13 @@ Divyansh — Phase 1: authentication endpoints.
   T2 (15 Sep): POST /api/auth/login, GET /api/auth/me
 """
 
+import hashlib
+import json
 import logging
+import secrets
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import or_
@@ -14,9 +20,18 @@ from sqlalchemy.orm import Session
 
 from auth_dependency import get_current_user
 from auth_models import User
-from auth_schemas import LoginRequest, SignupRequest, UserPublic
+from auth_schemas import (
+    ForgotPasswordRequest,
+    GoogleLoginRequest,
+    LoginRequest,
+    ResetPasswordRequest,
+    SignupRequest,
+    UserPublic,
+)
 from auth_utils import create_access_token, hash_password, verify_password
+from config import settings
 from database import get_db
+import emailer
 from utils.response_helper import error_response, success_response
 
 logger = logging.getLogger("vyomacre.auth_api")
@@ -125,3 +140,174 @@ def get_me(current_user: User = Depends(get_current_user)):
         data=UserPublic.model_validate(current_user).model_dump(),
         code=200,
     )
+
+
+# ---------------------------------------------------------------------------
+# Google sign-in (Dec 2026)
+# ---------------------------------------------------------------------------
+
+GOOGLE_TOKENINFO = "https://oauth2.googleapis.com/tokeninfo?id_token="
+
+
+def _verify_google_token(credential: str) -> dict | None:
+    """
+    Asks Google what this ID token actually says.
+
+    Using the tokeninfo endpoint keeps the backend free of the google-auth
+    dependency — one HTTPS call, and Google does the signature check for us.
+    The audience check below is the part we must not skip: without it, an ID
+    token issued for *any other* Google app would be accepted here.
+    """
+    try:
+        with urllib.request.urlopen(GOOGLE_TOKENINFO + credential, timeout=10) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, ValueError, TimeoutError):
+        logger.warning("Google token verification failed (network)")
+        return None
+
+    if info.get("aud") != settings.GOOGLE_CLIENT_ID:
+        logger.warning("Google token audience mismatch")
+        return None
+    if str(info.get("email_verified", "")).lower() != "true":
+        return None
+    if not info.get("email"):
+        return None
+    return info
+
+
+@router.post("/google")
+def google_login(payload: GoogleLoginRequest, db: Session = Depends(get_db)):
+    """
+    Sign in with a Google account.
+
+    Only for accounts that already exist: VyomAcre needs a phone number on
+    every user (owners are identified by it), and Google does not give us
+    one. New users sign up normally once, then can use this button after.
+    """
+    if not settings.GOOGLE_CLIENT_ID:
+        return error_response(
+            message="Google sign-in is not configured on this server.",
+            code=503,
+        )
+
+    info = _verify_google_token(payload.credential)
+    if info is None:
+        return error_response(message="Could not verify that Google account.", code=401)
+
+    email = str(info["email"]).lower().strip()
+
+    try:
+        user = db.query(User).filter(User.email == email).first()
+        if user is None:
+            return error_response(
+                message="No VyomAcre account uses this email. Please sign up first.",
+                code=404,
+            )
+
+        token = create_access_token(user_id=str(user.id), role=user.role)
+        return success_response(
+            message="Login successful.",
+            data={"token": token, "user": UserPublic.model_validate(user).model_dump()},
+            code=200,
+        )
+    except SQLAlchemyError:
+        logger.exception("Database error during Google login")
+        return error_response(message="Could not log in due to a database error.", code=500)
+
+
+# ---------------------------------------------------------------------------
+# Password reset (Dec 2026)
+# ---------------------------------------------------------------------------
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+@router.get("/capabilities")
+def auth_capabilities():
+    """Lets the UI hide features the server cannot actually do."""
+    return success_response(
+        message="Auth capabilities.",
+        data={
+            "google_login": bool(settings.GOOGLE_CLIENT_ID),
+            # Public by design — the browser needs it to render the button.
+            "google_client_id": settings.GOOGLE_CLIENT_ID or None,
+            "email_reset": emailer.is_configured(),
+        },
+        code=200,
+    )
+
+
+@router.post("/forgot-password")
+def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """
+    Starts a password reset.
+
+    Always answers the same way, whether or not the email exists — otherwise
+    this endpoint becomes a free tool for checking which people have accounts.
+    """
+    generic = "If an account uses that email, a reset link is on its way."
+
+    try:
+        email = payload.email.lower().strip()
+        user = db.query(User).filter(User.email == email).first()
+
+        if user is not None:
+            token = secrets.token_urlsafe(32)
+            user.reset_token_hash = _hash_token(token)
+            user.reset_expires_at = datetime.now(timezone.utc) + timedelta(
+                minutes=settings.PASSWORD_RESET_MINUTES
+            )
+            db.commit()
+
+            link = f"{settings.APP_BASE_URL}/reset-password?token={token}"
+            sent = emailer.send_password_reset(
+                to=user.email,
+                name=user.name,
+                reset_link=link,
+                minutes=settings.PASSWORD_RESET_MINUTES,
+            )
+            if not sent:
+                # Not shown to the caller (that would leak that the account
+                # exists) — but it must be visible in the logs.
+                logger.warning("reset link could not be emailed for user %s", user.id)
+
+        return success_response(message=generic, data={"sent": True}, code=200)
+
+    except SQLAlchemyError:
+        logger.exception("Database error during forgot-password")
+        # Still generic: a different answer here would leak too.
+        return success_response(message=generic, data={"sent": True}, code=200)
+
+
+@router.post("/reset-password")
+def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
+    """Finishes the reset. One use only: the token is cleared on success."""
+    try:
+        token_hash = _hash_token(payload.token)
+        user = db.query(User).filter(User.reset_token_hash == token_hash).first()
+
+        if user is None or user.reset_expires_at is None:
+            return error_response(message="This reset link is not valid.", code=400)
+
+        expires = user.reset_expires_at
+        if expires.tzinfo is None:  # SQLite hands back naive datetimes
+            expires = expires.replace(tzinfo=timezone.utc)
+
+        if expires < datetime.now(timezone.utc):
+            return error_response(
+                message="This reset link has expired. Please request a new one.",
+                code=400,
+            )
+
+        user.password_hash = hash_password(payload.new_password)
+        user.reset_token_hash = None
+        user.reset_expires_at = None
+        db.commit()
+
+        return success_response(message="Password updated. You can log in now.", code=200)
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error during reset-password")
+        return error_response(message="Could not reset the password right now.", code=500)

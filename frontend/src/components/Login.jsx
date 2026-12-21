@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, Satellite, ArrowRight } from 'lucide-react';
-import { loginUser } from '../services/api';
+import { loginUser, googleLogin } from '../services/api';
+import GoogleButton from './GoogleButton';
 
 /* ============================================================
    VyomAcre — Login (split-screen, brand panel + form)
@@ -84,6 +85,26 @@ const Login = () => {
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const goToDashboard = (user) => {
+    if (user?.role === 'owner') navigate('/owner-dashboard');
+    else if (user?.role === 'seeker') navigate('/seeker-dashboard');
+    else if (user?.role === 'admin') navigate('/admin');
+    else navigate('/seeker-dashboard');
+  };
+
+  const handleGoogle = async (credential) => {
+    setError('');
+    try {
+      setLoading(true);
+      const response = await googleLogin(credential);
+      goToDashboard(response?.data?.user || response?.user);
+    } catch (err) {
+      setError(String(err?.response?.data?.message || 'Google sign-in failed. Please try again.'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -202,9 +223,17 @@ const Login = () => {
               </div>
 
               <div>
-                <label htmlFor="password" className="mb-2 block text-sm font-medium text-[#C9D6CC]">
-                  Password
-                </label>
+                <div className="mb-2 flex items-center justify-between">
+                  <label htmlFor="password" className="block text-sm font-medium text-[#C9D6CC]">
+                    Password
+                  </label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs text-[#93A096] transition-colors hover:text-[#00E585]"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
                 <div className="relative">
                   <input
                     id="password"
