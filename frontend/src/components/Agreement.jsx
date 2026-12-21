@@ -163,16 +163,32 @@ export default function Agreement() {
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <style>{`
         @media print {
-          body { background: #fff !important; }
+          /* Navbar, footer and the chat button carry .no-print, so they are
+             simply removed and the document flows from the top of the page.
+             An absolutely-positioned paper was overflowing the page width,
+             so nothing here is taken out of flow. */
+          /* index.css sets color-scheme: dark, which makes the browser paint
+             the page canvas dark even when body is white. Flip it for print. */
+          :root { color-scheme: light !important; }
+          html, body { background: #fff !important; }
+          body * { background: transparent !important; box-shadow: none !important; }
+
           .no-print { display: none !important; }
+
           .paper {
-            box-shadow: none !important;
+            background: #fff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            max-width: none !important;
             border: none !important;
             border-radius: 0 !important;
-            margin: 0 !important;
-            max-width: none !important;
           }
-          @page { margin: 16mm; }
+
+          /* keep table rows and clauses from splitting across pages */
+          .paper tr, .paper li { break-inside: avoid; }
+          .paper h2 { break-after: avoid; }
+
+          @page { size: A4; margin: 16mm; }
         }
       `}</style>
 
@@ -245,7 +261,13 @@ export default function Agreement() {
       {/* the document */}
       <article
         className="paper rounded-2xl border border-[#1C2A22] bg-white px-8 py-10 text-[#111] shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:px-12 sm:py-12"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        style={{
+          // Georgia draws old-style figures (3, 4, 5, 7, 9 descend), which
+          // makes rent and area look wrong in a legal document. Cambria and
+          // Times use lining figures; Georgia stays as the last fallback.
+          fontFamily: 'Cambria, "Times New Roman", Georgia, serif',
+          fontVariantNumeric: 'lining-nums tabular-nums',
+        }}
       >
         <header className="border-b border-[#ddd] pb-5">
           <div className="flex flex-wrap items-start justify-between gap-3">

@@ -124,7 +124,7 @@ export default function GeminiChatbot() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-[9999] flex flex-col items-end sm:bottom-6 sm:right-6">
+    <div className="no-print fixed bottom-5 right-5 z-[9999] flex flex-col items-end sm:bottom-6 sm:right-6">
 
       {/* Backdrop — panel ke bahar kahin bhi click karo, chat band */}
       {isChatbotOpen && (
