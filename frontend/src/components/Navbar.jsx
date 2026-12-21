@@ -120,10 +120,15 @@ const Navbar = () => {
         {/* The bar — always a rounded liquid-glass pill; deepens as you scroll */}
         <div
           className={
-            'mx-auto max-w-7xl rounded-full border backdrop-saturate-150 transition-all duration-500 ' +
+            'mx-auto max-w-7xl overflow-hidden border backdrop-saturate-150 transition-all duration-500 ' +
+            // a fully rounded pill turns into a giant blob when the mobile menu
+            // opens, so the radius relaxes while it is open
+            (isOpen ? 'rounded-[26px] ' : 'rounded-full ') +
             (scrolled
-              ? 'border-[#1C2A22]/80 bg-[#0A1410]/55 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
-              : 'border-[#1C2A22]/60 bg-[#0A1410]/30 backdrop-blur-lg shadow-[0_10px_30px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.05)]')
+              ? // scrolled: the glass bar pops out and stays
+                'border-[#1C2A22]/80 bg-[#0A1410]/55 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
+              : // top of the page: invisible container, only the contents show
+                'border-transparent bg-transparent shadow-none backdrop-blur-0')
           }
         >
           <div className="flex items-center justify-between px-3.5 py-2 sm:px-5 sm:py-2.5">
@@ -224,7 +229,7 @@ const Navbar = () => {
 
           {/* Mobile menu — inside the glass pill */}
           {isOpen && (
-            <div className="border-t border-[#1C2A22] px-5 py-4 md:hidden">
+            <div className="border-t border-[#1C2A22] px-3 pb-3 pt-2 md:hidden">
               <div className="flex flex-col gap-1.5">
                 {navLinks.map((link) => {
                   const active = location.pathname === link.path;
