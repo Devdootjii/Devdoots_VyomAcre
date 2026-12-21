@@ -116,24 +116,24 @@ const Navbar = () => {
 .vy-orbit-rev { animation: vyorbitrev 10.5s linear infinite; }
 `}</style>
       {/* Wrapper — floating margins always, so content scrolls past on all sides */}
-      <div className="px-4 pt-3.5 sm:px-5">
+      <div className="px-3 pt-2.5 sm:px-4">
         {/* The bar — always a rounded liquid-glass pill; deepens as you scroll */}
         <div
           className={
-            'mx-auto max-w-7xl rounded-[22px] border backdrop-saturate-150 transition-all duration-500 ' +
+            'mx-auto max-w-7xl rounded-full border backdrop-saturate-150 transition-all duration-500 ' +
             (scrolled
               ? 'border-[#1C2A22]/80 bg-[#0A1410]/55 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
               : 'border-[#1C2A22]/60 bg-[#0A1410]/30 backdrop-blur-lg shadow-[0_10px_30px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.05)]')
           }
         >
-          <div className="flex items-center justify-between px-5 py-4 sm:px-7 sm:py-5">
+          <div className="flex items-center justify-between px-3.5 py-2 sm:px-5 sm:py-2.5">
             <Link
               to="/"
               className="group flex items-center gap-2.5"
               onClick={() => setIsOpen(false)}
             >
               {/* Logo mark — roof (green dot) with satellites orbiting it */}
-              <span className="relative flex h-9 w-9 flex-none items-center justify-center">
+              <span className="relative flex h-8 w-8 flex-none items-center justify-center">
                 {/* the roof */}
                 <span className="h-3 w-3 rounded-full bg-[#00E585] shadow-[0_0_10px_rgba(0,229,133,0.7)]" />
                 {/* orbit ring 1 + satellite */}
@@ -150,7 +150,7 @@ const Navbar = () => {
                 </span>
               </span>
               <span
-                className="text-2xl font-bold tracking-tight text-[#F4F8F5] transition-transform duration-300 group-hover:scale-[1.02]"
+                className="text-xl font-bold tracking-tight text-[#F4F8F5] transition-transform duration-300 group-hover:scale-[1.02]"
                 style={{ fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif" }}
               >
                 Vyom<span className="text-[#00E585]">Acre</span>
@@ -186,7 +186,7 @@ const Navbar = () => {
 
                   <button
                     onClick={handleLogout}
-                    className="flex items-center gap-2 rounded-xl border border-[#24352B] px-3.5 py-2 text-sm font-medium text-[#D7E2DA] transition-colors hover:border-red-500/50 hover:text-red-400"
+                    className="flex items-center gap-2 rounded-full border border-[#24352B] px-3.5 py-1.5 text-sm font-medium text-[#D7E2DA] transition-colors hover:border-red-500/50 hover:text-red-400"
                   >
                     <LogOut size={15} />
                     Logout
@@ -196,13 +196,13 @@ const Navbar = () => {
                 <div className="ml-3 flex items-center gap-2.5 border-l border-[#1C2A22] pl-4">
                   <Link
                     to="/login"
-                    className="rounded-xl border border-[#24352B] px-4 py-2 text-sm font-medium text-[#D7E2DA] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
+                    className="rounded-full border border-[#24352B] px-4 py-1.5 text-sm font-medium text-[#D7E2DA] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
                   >
                     Login
                   </Link>
                   <Link
                     to="/signup"
-                    className="flex items-center gap-2 rounded-xl bg-[#00E585] px-4 py-2 text-sm font-semibold text-[#04160C] transition hover:brightness-110"
+                    className="flex items-center gap-2 rounded-full bg-[#00E585] px-4 py-1.5 text-sm font-semibold text-[#04160C] transition hover:brightness-110"
                   >
                     <User size={15} />
                     Sign up
