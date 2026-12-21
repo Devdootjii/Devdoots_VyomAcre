@@ -52,7 +52,7 @@ const companyLinks = [
 
 export default function Footer() {
   return (
-    <footer className="relative w-full overflow-hidden border-t border-[#121D17] bg-[#050A08] text-[#E7EFE9]">
+    <footer className="no-print relative w-full overflow-hidden border-t border-[#121D17] bg-[#050A08] text-[#E7EFE9]">
       <style>{`
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap');
 @keyframes vyflicker {

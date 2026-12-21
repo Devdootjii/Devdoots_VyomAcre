@@ -108,7 +108,7 @@ const Navbar = () => {
   }
 
   return (
-    <nav className="sticky top-0 z-[1100]">
+    <nav className="no-print sticky top-0 z-[1100]">
       <style>{`
 @keyframes vyorbit { to { transform: rotate(360deg); } }
 @keyframes vyorbitrev { to { transform: rotate(-360deg); } }
