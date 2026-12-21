@@ -1,59 +1,85 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAuthCapabilities } from '../services/api';
 
 /**
  * "Continue with Google".
  *
- * Renders nothing at all until the server says Google sign-in is configured
- * and hands over the client id — so a half-set-up deployment never shows a
- * button that cannot work.
+ * The client id can come from two places, in this order:
+ *   1. VITE_GOOGLE_CLIENT_ID — baked in at build time by Vercel
+ *   2. GET /api/auth/capabilities — read from the backend at runtime
  *
- * The script is only fetched when the button is actually going to appear.
+ * Both exist on purpose: if the backend is an older deploy (or the env var
+ * was only added on Render and not yet redeployed), the build-time value
+ * still makes the button work.
+ *
+ * Nothing renders when neither is present — a button that cannot work is
+ * worse than no button.
  */
 export default function GoogleButton({ onCredential, label = 'Continue with Google' }) {
   const holder = useRef(null);
-  const [clientId, setClientId] = useState(null);
+  const callback = useRef(onCredential);
+  const [clientId, setClientId] = useState(
+    () => import.meta.env?.VITE_GOOGLE_CLIENT_ID || null
+  );
   const [ready, setReady] = useState(false);
 
+  // keep the newest callback without re-running the render effect
   useEffect(() => {
+    callback.current = onCredential;
+  }, [onCredential]);
+
+  useEffect(() => {
+    if (clientId) return; // build-time value already there
     let alive = true;
     getAuthCapabilities()
       .then((res) => {
         const d = res?.data ?? res;
-        if (alive && d?.google_login && d?.google_client_id) setClientId(d.google_client_id);
+        if (!alive) return;
+        if (d?.google_login && d?.google_client_id) {
+          setClientId(d.google_client_id);
+        } else {
+          console.info(
+            '[VyomAcre] Google sign-in is off. Set VITE_GOOGLE_CLIENT_ID on Vercel ' +
+              '(build-time) and/or GOOGLE_CLIENT_ID on Render, then redeploy.'
+          );
+        }
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn('[VyomAcre] Could not read auth capabilities:', err?.message || err);
+      });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [clientId]);
+
+  const renderGoogle = useCallback(() => {
+    const g = window.google?.accounts?.id;
+    if (!g || !holder.current || !clientId) return;
+
+    g.initialize({
+      client_id: clientId,
+      callback: (response) => {
+        if (response?.credential) callback.current?.(response.credential);
+      },
+    });
+
+    holder.current.innerHTML = '';
+    g.renderButton(holder.current, {
+      theme: 'filled_black',
+      size: 'large',
+      shape: 'pill',
+      text: 'continue_with',
+      logo_alignment: 'left',
+      width: 320,
+    });
+    setReady(true);
+  }, [clientId]);
 
   useEffect(() => {
     if (!clientId) return;
 
-    function render() {
-      const g = window.google?.accounts?.id;
-      if (!g || !holder.current) return;
-      g.initialize({
-        client_id: clientId,
-        callback: (response) => {
-          if (response?.credential) onCredential(response.credential);
-        },
-      });
-      holder.current.innerHTML = '';
-      g.renderButton(holder.current, {
-        theme: 'filled_black',
-        size: 'large',
-        shape: 'pill',
-        text: 'continue_with',
-        logo_alignment: 'left',
-        width: 320,
-      });
-      setReady(true);
-    }
-
     if (document.getElementById('gsi-client-script')) {
-      render();
+      renderGoogle();
       return;
     }
     const script = document.createElement('script');
@@ -61,9 +87,11 @@ export default function GoogleButton({ onCredential, label = 'Continue with Goog
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
-    script.onload = render;
+    script.onload = renderGoogle;
+    script.onerror = () =>
+      console.warn('[VyomAcre] Google sign-in script could not load (blocked or offline).');
     document.body.appendChild(script);
-  }, [clientId, onCredential]);
+  }, [clientId, renderGoogle]);
 
   if (!clientId) return null;
 
