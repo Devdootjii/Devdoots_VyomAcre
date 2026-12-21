@@ -255,6 +255,7 @@ export default function SignUp() {
                 <input
                   type="text"
                   name="name"
+                  autoComplete="name"
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Ramesh Gupta"
@@ -269,6 +270,7 @@ export default function SignUp() {
                 <input
                   type="email"
                   name="email"
+                  autoComplete="username"
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="ramesh@example.com"
@@ -283,6 +285,7 @@ export default function SignUp() {
                 <input
                   type="tel"
                   name="phone"
+                  autoComplete="tel"
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="9876543210"
@@ -299,6 +302,7 @@ export default function SignUp() {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     name="password"
+                    autoComplete="new-password"
                     value={formData.password}
                     onChange={handleChange}
                     placeholder="Enter password (min 6 characters)"
