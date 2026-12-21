@@ -320,7 +320,7 @@ def get_lease_agreement(
             return error_response(
                 message="An agreement is created only after the owner accepts the request.",
                 code=409,
-                error_details={"status": lease.status.value},
+                error_details={"status": getattr(lease.status, "value", lease.status)},
             )
 
         seeker_user = None
@@ -333,7 +333,7 @@ def get_lease_agreement(
 
         agreement = AgreementOut(
             agreement_no=f"VA-{lease.created_at.year}-{str(lease.id)[:6].upper()}",
-            status=lease.status.value,
+            status=getattr(lease.status, "value", lease.status),
             created_at=lease.created_at,
             accepted_on=lease.updated_at,
             lease_id=lease.id,
