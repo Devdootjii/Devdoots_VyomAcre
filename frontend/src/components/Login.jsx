@@ -145,7 +145,7 @@ const Login = () => {
 
   return (
     <div
-      className="flex min-h-screen bg-[#050A08] text-[#E7EFE9]"
+      className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-[#050A08] text-[#E7EFE9]"
       style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
     >
       <style>{`
@@ -164,7 +164,7 @@ const Login = () => {
       />
 
       {/* form side */}
-      <div className="relative flex flex-1 items-center justify-center px-5 py-12 sm:px-8">
+      <div className="relative flex min-w-0 flex-1 items-center justify-center px-5 py-12 sm:px-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00E585]/[0.04] blur-[130px]"
@@ -174,7 +174,7 @@ const Login = () => {
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-full max-w-md"
+          className="relative z-10 w-full min-w-0 max-w-md"
         >
           <div className="mb-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#1C2A22] bg-[#071009]/80 px-3.5 py-1.5">
@@ -275,6 +275,8 @@ const Login = () => {
               </button>
 
             </form>
+
+            <GoogleButton onCredential={handleGoogle} />
 
             <p className="mt-6 text-center text-sm text-[#93A096]">
               Don't have an account?{' '}
