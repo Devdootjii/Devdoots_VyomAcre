@@ -21,6 +21,8 @@ import Help from './components/Help';
 import ScrollToTop from './components/ScrollToTop';
 import AdminPanel from './components/AdminPanel';
 import Agreement from './components/Agreement';
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
 
 const PlaceholderPage = ({ title, message }) => (
   <div className="min-h-screen bg-[#050A08] px-6 py-20 text-white">
@@ -55,6 +57,9 @@ const App = () => {
               {/* Authentication */}
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<SignUp />} />
+
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
               {/* Keep register URL connected to signup */}
               <Route path="/register" element={<SignUp />} />

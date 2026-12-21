@@ -46,6 +46,9 @@ ADDED_COLUMNS = [
     ("lease_requests", "monthly_rent", "INTEGER"),
     ("lease_requests", "lease_months", "INTEGER"),
     ("lease_requests", "start_date", "DATE"),
+    # Password reset (Dec 2026)
+    ("users", "reset_token_hash", "VARCHAR(64)"),
+    ("users", "reset_expires_at", "TIMESTAMP WITH TIME ZONE"),
 ]
 
 

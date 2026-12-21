@@ -191,6 +191,10 @@ Base URL: `https://devdoots-vyomacre-y0gr.onrender.com` — interactive docs at 
 | Method | Path | Who |
 |---|---|---|
 | POST | `/api/auth/signup`, `/api/auth/login` | public |
+| POST | `/api/auth/google` | public — Google ID token, existing accounts only |
+| GET | `/api/auth/capabilities` | public — which auth features this deployment has |
+| POST | `/api/auth/forgot-password` | public — always answers the same, never reveals if the email exists |
+| POST | `/api/auth/reset-password` | public — one-time token, cleared on use |
 | GET | `/api/auth/me` | any signed-in user |
 | GET | `/api/roofs`, `/api/roofs/verified` | public |
 | POST | `/api/roofs/add` | owner |
@@ -281,6 +285,13 @@ These cost us a day each, so they are written down.
 - **SQLAlchemy is pinned below 2.1.** From 2.1 the `postgresql://` prefix resolves to `psycopg` (v3) instead of `psycopg2`, and the app dies at startup with `ModuleNotFoundError: No module named 'psycopg'`. `database.py` also forces the driver explicitly.
 - **Neon, not a Render free database.** Render's free Postgres expires after 30 days and then refuses connections; the backend crashes on startup because it creates tables at boot. Neon's free tier does not expire.
 - **Render free web services sleep** after 15 minutes. The first request takes about 50 seconds — wake it before a demo.
+- **Google sign-in is opt-in.** Set `GOOGLE_CLIENT_ID` (Render env var) and the
+  button appears; leave it empty and the button hides itself. Only existing
+  accounts can use it — VyomAcre needs a phone number on every user, which
+  Google does not provide.
+- **Password reset needs SMTP.** Without `SMTP_USER` / `SMTP_PASSWORD` the
+  endpoint still answers politely but sends nothing, and the UI says so. The
+  terminal escape hatch is `python reset_password.py <email-or-phone> <new-password>`.
 - **`google-generativeai` is deprecated** in favour of `google.genai`. It still works; the migration is pending.
 
 ---

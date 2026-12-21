@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, Satellite, ArrowRight, Building2, Map } from 'lucide-react';
-import { signupUser } from '../services/api';
+import { signupUser, googleLogin } from '../services/api';
+import GoogleButton from './GoogleButton';
 
 /* ============================================================
    VyomAcre — Signup (split-screen, brand panel + form)

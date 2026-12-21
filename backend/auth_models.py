@@ -9,8 +9,9 @@ auth is a distinct concern from the roof/lease/zone domain models.
 import enum
 import uuid
 from datetime import datetime
+from typing import Optional
 
-from sqlalchemy import String, func
+from sqlalchemy import DateTime, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -43,6 +44,15 @@ class User(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
+
+    # --- Password reset (Dec 2026) ---
+    # Only a SHA-256 of the token is stored, so a database leak cannot be
+    # replayed to reset anyone's password. Both columns are cleared the
+    # moment the token is used.
+    reset_token_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    reset_expires_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email} role={self.role}>"
