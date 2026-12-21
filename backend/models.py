@@ -8,10 +8,10 @@ per the Day 2 backend architecture constraint.
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import Float, ForeignKey, Index, String, func
+from sqlalchemy import Date, Float, ForeignKey, Index, Integer, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -208,6 +208,15 @@ class LeaseRequest(Base):
         default=LeaseStatusEnum.pending,
         server_default=LeaseStatusEnum.pending.value,
     )
+
+    # --- Agreement (Dec 2026) -------------------------------------------
+    # Terms the owner fills in when accepting a request, so the agreement
+    # page can print a real document instead of blank lines. Nullable on
+    # purpose: leases accepted before this existed have no terms yet, and
+    # the owner can add them later from /agreement/{id}.
+    monthly_rent: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    lease_months: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    start_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(

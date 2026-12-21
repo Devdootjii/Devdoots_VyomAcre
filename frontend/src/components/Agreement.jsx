@@ -1,0 +1,422 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getAgreement, updateLeaseRequest } from '../services/api';
+
+/* ------------------------------------------------------------------ */
+/* helpers                                                             */
+/* ------------------------------------------------------------------ */
+
+const money = (n) =>
+  n === null || n === undefined ? '—' : '₹' + Number(n).toLocaleString('en-IN');
+
+const day = (d) =>
+  !d
+    ? '—'
+    : new Date(d).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+
+const ROOF_TYPE_LABEL = {
+  flat: 'RCC / flat',
+  concrete: 'Concrete',
+  sloped: 'Sloped',
+  tin: 'Tin sheet',
+};
+
+/* ------------------------------------------------------------------ */
+/* page                                                                */
+/* ------------------------------------------------------------------ */
+
+export default function Agreement() {
+  const { id } = useParams();
+
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [rent, setRent] = useState('');
+  const [months, setMonths] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const res = await getAgreement(id);
+        if (!alive) return;
+        const payload = res?.data ?? res;
+        setData(payload);
+        setRent(payload?.terms?.monthly_rent ?? '');
+        setMonths(payload?.terms?.lease_months ?? '');
+        setStartDate(payload?.terms?.start_date ?? '');
+      } catch (err) {
+        if (!alive) return;
+        setError(
+          err?.response?.data?.message ||
+            'Could not load this agreement. It may not exist, or you may not have access to it.'
+        );
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  const termsMissing = useMemo(() => {
+    if (!data) return false;
+    const t = data.terms || {};
+    return !t.monthly_rent || !t.lease_months || !t.start_date;
+  }, [data]);
+
+  async function saveTerms() {
+    setSaveError('');
+    const payload = {};
+    if (rent !== '') payload.monthly_rent = Number(rent);
+    if (months !== '') payload.lease_months = Number(months);
+    if (startDate !== '') payload.start_date = startDate;
+
+    if (!Object.keys(payload).length) {
+      setSaveError('Fill at least one field.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await updateLeaseRequest(id, 'accepted', payload);
+      const res = await getAgreement(id);
+      setData(res?.data ?? res);
+    } catch (err) {
+      setSaveError(err?.response?.data?.message || 'Could not save the terms. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /* ---------------- states ---------------- */
+
+  if (loading) {
+    return (
+      <div className="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-6">
+        <p className="text-sm text-[#93A096]">Loading agreement…</p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-6">
+        <div className="w-full rounded-2xl border border-[#1C2A22] bg-[#0A1410] p-8 text-center">
+          <h1 className="font-['Space_Grotesk'] text-xl font-semibold text-[#F4F8F5]">
+            Agreement not available
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-[#93A096]">{error}</p>
+          <Link
+            to="/owner-inbox"
+            className="mt-6 inline-block rounded-xl border border-[#1C2A22] px-5 py-2.5 text-sm text-[#F4F8F5] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
+          >
+            Back to inbox
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const roof = data.roof || {};
+  const owner = data.owner || {};
+  const seeker = data.seeker || {};
+  const terms = data.terms || {};
+
+  /* ---------------- document ---------------- */
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <style>{`
+        @media print {
+          body { background: #fff !important; }
+          .no-print { display: none !important; }
+          .paper {
+            box-shadow: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            max-width: none !important;
+          }
+          @page { margin: 16mm; }
+        }
+      `}</style>
+
+      {/* actions */}
+      <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Link to="/owner-inbox" className="text-sm text-[#93A096] hover:text-[#00E585]">
+          ← Back
+        </Link>
+        <button
+          onClick={() => window.print()}
+          className="rounded-xl bg-[#00E585] px-5 py-2.5 text-sm font-semibold text-[#04160C] transition-transform hover:-translate-y-0.5"
+        >
+          Print / Save as PDF
+        </button>
+      </div>
+
+      {/* editable terms */}
+      {data.can_edit && termsMissing && (
+        <div className="no-print mb-6 rounded-2xl border border-[#00E585]/30 bg-[#00E585]/5 p-5">
+          <p className="text-sm font-semibold text-[#F4F8F5]">
+            Agreement terms are not set yet
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-[#93A096]">
+            Fill these in once — they appear on the printed agreement. You can change them later.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <label className="block">
+              <span className="mb-1.5 block text-xs text-[#93A096]">Monthly rent (₹)</span>
+              <input
+                type="number"
+                min="0"
+                value={rent}
+                onChange={(e) => setRent(e.target.value)}
+                placeholder="15000"
+                className="w-full rounded-xl border border-[#1C2A22] bg-[#071009] px-3 py-2.5 text-sm text-[#F4F8F5] outline-none focus:border-[#00E585]/50"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs text-[#93A096]">Duration (months)</span>
+              <input
+                type="number"
+                min="1"
+                value={months}
+                onChange={(e) => setMonths(e.target.value)}
+                placeholder="36"
+                className="w-full rounded-xl border border-[#1C2A22] bg-[#071009] px-3 py-2.5 text-sm text-[#F4F8F5] outline-none focus:border-[#00E585]/50"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs text-[#93A096]">Start date</span>
+              <input
+                type="date"
+                value={startDate || ''}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full rounded-xl border border-[#1C2A22] bg-[#071009] px-3 py-2.5 text-sm text-[#F4F8F5] outline-none focus:border-[#00E585]/50"
+              />
+            </label>
+          </div>
+          {saveError && <p className="mt-3 text-xs text-[#FF7A6B]">{saveError}</p>}
+          <button
+            onClick={saveTerms}
+            disabled={saving}
+            className="mt-4 rounded-xl border border-[#00E585]/50 px-4 py-2 text-sm font-medium text-[#00E585] transition-colors hover:bg-[#00E585]/10 disabled:opacity-50"
+          >
+            {saving ? 'Saving…' : 'Save terms'}
+          </button>
+        </div>
+      )}
+
+      {/* the document */}
+      <article
+        className="paper rounded-2xl border border-[#1C2A22] bg-white px-8 py-10 text-[#111] shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:px-12 sm:py-12"
+        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+      >
+        <header className="border-b border-[#ddd] pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p
+                className="text-lg font-bold tracking-tight"
+                style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif" }}
+              >
+                VyomAcre
+              </p>
+              <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-[#777]">
+                Rooftop leasing marketplace
+              </p>
+            </div>
+            <div className="text-right text-[12px] leading-relaxed text-[#444]">
+              <p>
+                <span className="text-[#777]">Agreement no. </span>
+                <strong>{data.agreement_no}</strong>
+              </p>
+              <p>
+                <span className="text-[#777]">Date </span>
+                {day(data.accepted_on || data.created_at)}
+              </p>
+            </div>
+          </div>
+          <h1 className="mt-6 text-center text-[19px] font-bold uppercase tracking-[0.12em]">
+            Rooftop Lease Agreement
+          </h1>
+        </header>
+
+        <section className="mt-6 text-[13.5px] leading-[1.75]">
+          <p>
+            This agreement is made between the <strong>Owner</strong> and the{' '}
+            <strong>Company</strong> named below, for the use of the rooftop described
+            in Schedule A.
+          </p>
+        </section>
+
+        {/* parties */}
+        <section className="mt-6 grid gap-6 sm:grid-cols-2">
+          <div>
+            <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#777]">
+              The Owner
+            </h2>
+            <p className="text-[13.5px] leading-relaxed">
+              <strong>{owner.name || '—'}</strong>
+              <br />
+              {owner.phone ? `Phone: ${owner.phone}` : ''}
+            </p>
+          </div>
+          <div>
+            <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#777]">
+              The Company
+            </h2>
+            <p className="text-[13.5px] leading-relaxed">
+              <strong>{seeker.name || '—'}</strong>
+              {seeker.phone ? (
+                <>
+                  <br />
+                  Phone: {seeker.phone}
+                </>
+              ) : null}
+              {seeker.email ? (
+                <>
+                  <br />
+                  Email: {seeker.email}
+                </>
+              ) : null}
+            </p>
+          </div>
+        </section>
+
+        {/* schedule A */}
+        <section className="mt-7">
+          <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#777]">
+            Schedule A — the property
+          </h2>
+          <table className="w-full border-collapse text-[13px]">
+            <tbody>
+              <tr className="border-t border-[#e5e5e5]">
+                <td className="w-1/2 py-2 pr-4 text-[#555]">Roof type</td>
+                <td className="py-2">{ROOF_TYPE_LABEL[roof.roof_type] || roof.roof_type || '—'}</td>
+              </tr>
+              <tr className="border-t border-[#e5e5e5]">
+                <td className="py-2 pr-4 text-[#555]">Area declared by owner</td>
+                <td className="py-2">
+                  {roof.area_sqft ? `${Number(roof.area_sqft).toLocaleString('en-IN')} sq ft` : '—'}
+                </td>
+              </tr>
+              {roof.gee_estimated_area_sqft ? (
+                <tr className="border-t border-[#e5e5e5]">
+                  <td className="py-2 pr-4 text-[#555]">Satellite estimate</td>
+                  <td className="py-2">
+                    {Number(roof.gee_estimated_area_sqft).toLocaleString('en-IN')} sq ft
+                    <span className="ml-1 text-[11px] text-[#888]">
+                      (pre-screen, not a measurement)
+                    </span>
+                  </td>
+                </tr>
+              ) : null}
+              <tr className="border-t border-[#e5e5e5]">
+                <td className="py-2 pr-4 text-[#555]">Location</td>
+                <td className="py-2">
+                  {Number(roof.latitude).toFixed(6)}, {Number(roof.longitude).toFixed(6)}
+                </td>
+              </tr>
+              <tr className="border-t border-[#e5e5e5]">
+                <td className="py-2 pr-4 text-[#555]">Verification</td>
+                <td className="py-2">{String(roof.verification_status || '').replace(/_/g, ' ')}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        {/* schedule B */}
+        <section className="mt-7">
+          <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#777]">
+            Schedule B — commercial terms
+          </h2>
+          <table className="w-full border-collapse text-[13px]">
+            <tbody>
+              <tr className="border-t border-[#e5e5e5]">
+                <td className="w-1/2 py-2 pr-4 text-[#555]">Monthly rent</td>
+                <td className="py-2 font-semibold">{money(terms.monthly_rent)}</td>
+              </tr>
+              <tr className="border-t border-[#e5e5e5]">
+                <td className="py-2 pr-4 text-[#555]">Lease period</td>
+                <td className="py-2">{terms.lease_months ? `${terms.lease_months} months` : '—'}</td>
+              </tr>
+              <tr className="border-t border-[#e5e5e5]">
+                <td className="py-2 pr-4 text-[#555]">Commencement date</td>
+                <td className="py-2">{day(terms.start_date)}</td>
+              </tr>
+              <tr className="border-t border-b border-[#e5e5e5]">
+                <td className="py-2 pr-4 text-[#555]">Total payable over the term</td>
+                <td className="py-2 font-semibold">{money(terms.total_payable)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        {/* clauses */}
+        <section className="mt-7">
+          <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#777]">
+            Terms
+          </h2>
+          <ol className="list-decimal space-y-2 pl-5 text-[13px] leading-[1.7]">
+            <li>
+              The Owner permits the Company to use the rooftop described in Schedule A for the
+              purpose agreed between them, for the period stated in Schedule B.
+            </li>
+            <li>
+              The Company shall pay the monthly rent on or before the seventh day of each month.
+            </li>
+            <li>
+              The Company shall not make any structural change to the rooftop or the building
+              without the Owner's written consent.
+            </li>
+            <li>
+              Electricity charges, statutory approvals, and any equipment the Company installs
+              are the Company's responsibility. The Company shall restore the rooftop to its
+              original condition when the agreement ends.
+            </li>
+            <li>
+              Either party may end this agreement by giving three months' written notice to the
+              other.
+            </li>
+            <li>
+              VyomAcre introduced the two parties and provides the listing and verification
+              information. VyomAcre is not a party to this agreement and is not responsible for
+              the performance of either party. No fee, advance, or commission is payable to
+              VyomAcre by the Owner.
+            </li>
+          </ol>
+        </section>
+
+        {/* signatures */}
+        <section className="mt-10 grid gap-10 sm:grid-cols-2">
+          <div>
+            <div className="h-14 border-b border-[#999]" />
+            <p className="mt-2 text-[13px] font-semibold">{owner.name || 'Owner'}</p>
+            <p className="text-[11px] text-[#777]">Owner — signature and date</p>
+          </div>
+          <div>
+            <div className="h-14 border-b border-[#999]" />
+            <p className="mt-2 text-[13px] font-semibold">{seeker.name || 'Company'}</p>
+            <p className="text-[11px] text-[#777]">Company — signature and date</p>
+          </div>
+        </section>
+
+        <footer className="mt-10 border-t border-[#e5e5e5] pt-4 text-[10.5px] leading-relaxed text-[#888]">
+          Agreement {data.agreement_no} · generated by VyomAcre on {day(new Date())}. This is a
+          plain-language template for the parties to sign; it is not legal advice. Have it checked
+          by a lawyer before signing if the lease is large.
+        </footer>
+      </article>
+    </div>
+  );
+}

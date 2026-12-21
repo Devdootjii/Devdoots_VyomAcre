@@ -5,7 +5,7 @@ API response envelope used across VyomAcre.
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 from typing import Any, Generic, Optional, TypeVar
 
@@ -140,9 +140,18 @@ class LeaseRequestCreate(BaseModel):
 
 
 class LeaseRequestStatusUpdate(BaseModel):
-    """Payload for PATCH /api/lease-requests/{id}"""
+    """
+    Payload for PATCH /api/lease-requests/{id}.
+
+    The three term fields are optional and owner-only: they can be sent with
+    the accept call, or later on their own from the agreement page. Sending
+    only `status` keeps the old behaviour exactly as it was.
+    """
 
     status: LeaseStatusUpdate = Field(..., examples=["accepted"])
+    monthly_rent: Optional[int] = Field(None, ge=0, le=100000000, examples=[15000])
+    lease_months: Optional[int] = Field(None, ge=1, le=600, examples=[36])
+    start_date: Optional[date] = None
 
 
 class LeaseRequestOut(BaseModel):
@@ -154,9 +163,56 @@ class LeaseRequestOut(BaseModel):
     # this column existed (test data) — see migrate_add_seeker_id.py.
     seeker_id: Optional[uuid.UUID] = None
     status: LeaseStatus
+    monthly_rent: Optional[int] = None
+    lease_months: Optional[int] = None
+    start_date: Optional[date] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+# ---------------------------------------------------------------------------
+# Agreement — Dec 2026
+# ---------------------------------------------------------------------------
+
+class AgreementParty(BaseModel):
+    name: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
+
+
+class AgreementRoof(BaseModel):
+    id: uuid.UUID
+    roof_type: str
+    area_sqft: float
+    latitude: float
+    longitude: float
+    verification_status: str
+    gee_estimated_area_sqft: Optional[float] = None
+
+
+class AgreementTerms(BaseModel):
+    monthly_rent: Optional[int] = None
+    lease_months: Optional[int] = None
+    start_date: Optional[date] = None
+    # monthly_rent x lease_months, or None when either side is missing
+    total_payable: Optional[int] = None
+
+
+class AgreementOut(BaseModel):
+    """Payload for GET /api/lease-requests/{id}/agreement"""
+
+    agreement_no: str
+    status: str
+    created_at: datetime
+    accepted_on: Optional[datetime] = None
+    lease_id: uuid.UUID
+    roof: AgreementRoof
+    owner: AgreementParty
+    seeker: AgreementParty
+    terms: AgreementTerms
+    # True when the caller may edit the terms (the roof's owner)
+    can_edit: bool = False
 
 
 # ---------------------------------------------------------------------------
