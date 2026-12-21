@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAuthCapabilities } from '../services/api';
 
+// Vite replaces `import.meta.env` with the real env object at build time.
+const BUILD_ENV = import.meta.env || {};
+
 /**
  * "Continue with Google".
  *
@@ -19,7 +22,7 @@ export default function GoogleButton({ onCredential, label = 'Continue with Goog
   const holder = useRef(null);
   const callback = useRef(onCredential);
   const [clientId, setClientId] = useState(
-    () => import.meta.env?.VITE_GOOGLE_CLIENT_ID || null
+    () => BUILD_ENV.VITE_GOOGLE_CLIENT_ID || null
   );
   const [ready, setReady] = useState(false);
 
@@ -63,6 +66,12 @@ export default function GoogleButton({ onCredential, label = 'Continue with Goog
       },
     });
 
+    // Google's button takes a fixed pixel width and will happily overflow a
+    // narrow card, which pushes the whole page wider than the phone screen.
+    // Measure the slot and never ask for more than it can hold.
+    const available = holder.current.clientWidth || 300;
+    const width = Math.max(200, Math.min(320, Math.floor(available)));
+
     holder.current.innerHTML = '';
     g.renderButton(holder.current, {
       theme: 'filled_black',
@@ -70,7 +79,7 @@ export default function GoogleButton({ onCredential, label = 'Continue with Goog
       shape: 'pill',
       text: 'continue_with',
       logo_alignment: 'left',
-      width: 320,
+      width,
     });
     setReady(true);
   }, [clientId]);
@@ -103,7 +112,7 @@ export default function GoogleButton({ onCredential, label = 'Continue with Goog
         <span className="h-px flex-1 bg-[#1C2A22]" />
       </div>
       {/* Google draws its own button inside this div */}
-      <div ref={holder} className="flex justify-center" aria-label={label} />
+      <div ref={holder} className="flex w-full max-w-full justify-center overflow-hidden" aria-label={label} />
       {!ready && (
         <p className="mt-2 text-center text-[11px] text-[#5E6B62]">Loading Google sign-in…</p>
       )}

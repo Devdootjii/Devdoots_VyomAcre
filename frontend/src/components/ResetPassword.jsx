@@ -47,7 +47,7 @@ export default function ResetPassword() {
 
   return (
     <div
-      className="flex min-h-screen items-center justify-center bg-[#050A08] px-5 py-12 text-[#E7EFE9]"
+      className="flex min-h-screen w-full max-w-full items-center justify-center overflow-x-hidden bg-[#050A08] px-5 py-12 text-[#E7EFE9]"
       style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
     >
       <motion.div
