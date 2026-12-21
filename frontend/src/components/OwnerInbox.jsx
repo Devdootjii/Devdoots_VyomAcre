@@ -414,9 +414,17 @@ const OwnerInbox = () => {
                   )}
 
                   {(status === 'leased' || status === 'accepted') && (
-                    <div className="mt-6 flex items-center gap-2 rounded-xl border border-[#00E585]/25 bg-[#00E585]/[0.06] px-4 py-3 text-sm text-[#4FFFAB]">
-                      <Check size={15} />
-                      This property has been leased successfully.
+                    <div className="mt-6 space-y-3">
+                      <div className="flex items-center gap-2 rounded-xl border border-[#00E585]/25 bg-[#00E585]/[0.06] px-4 py-3 text-sm text-[#4FFFAB]">
+                        <Check size={15} />
+                        This property has been leased successfully.
+                      </div>
+                      <Link
+                        to={`/agreement/${requestId}`}
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#1C2A22] px-5 py-2.5 text-sm font-semibold text-[#F4F8F5] transition-all duration-300 hover:border-[#00E585]/50 hover:text-[#00E585]"
+                      >
+                        View agreement
+                      </Link>
                     </div>
                   )}
                 </motion.article>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   RefreshCw, Building2, Ruler, Crosshair, Send, ShieldCheck, Check,
@@ -405,6 +406,15 @@ export default function SeekerDashboard() {
                             {displayStatus(st)}
                           </span>
                         </div>
+
+                        {isAccepted(st) && (
+                          <Link
+                            to={`/agreement/${req.id}`}
+                            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#1C2A22] px-3 py-1.5 text-xs font-semibold text-[#C9D6CC] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
+                          >
+                            View agreement
+                          </Link>
+                        )}
 
                         {isAccepted(st) ? (
                           contact ? (
