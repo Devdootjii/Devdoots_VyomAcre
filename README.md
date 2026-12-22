@@ -193,6 +193,7 @@ Base URL: `https://devdoots-vyomacre-y0gr.onrender.com` — interactive docs at 
 | POST | `/api/auth/signup`, `/api/auth/login` | public |
 | POST | `/api/auth/google` | public — Google ID token, existing accounts only |
 | GET | `/api/auth/capabilities` | public — which auth features this deployment has |
+| POST | `/api/auth/change-password` | any signed-in user — needs the current password |
 | POST | `/api/auth/forgot-password` | public — always answers the same, never reveals if the email exists |
 | POST | `/api/auth/reset-password` | public — one-time token, cleared on use |
 | GET | `/api/auth/me` | any signed-in user |
@@ -288,6 +289,8 @@ These cost us a day each, so they are written down.
 - **SQLAlchemy is pinned below 2.1.** From 2.1 the `postgresql://` prefix resolves to `psycopg` (v3) instead of `psycopg2`, and the app dies at startup with `ModuleNotFoundError: No module named 'psycopg'`. `database.py` also forces the driver explicitly.
 - **Neon, not a Render free database.** Render's free Postgres expires after 30 days and then refuses connections; the backend crashes on startup because it creates tables at boot. Neon's free tier does not expire.
 - **Render free web services sleep** after 15 minutes. The first request takes about 50 seconds — wake it before a demo.
+- **Every new column still needs a line in `schema_guard.py`** if it must exist
+  on an already-created table — `create_all` will not add it.
 - **Photos and videos go straight to Cloudinary.** The browser uploads with an
   *unsigned* preset, then tells the backend the URL — no file passes through
   Render, and no API secret is in the bundle. Set `CLOUDINARY_CLOUD_NAME` and

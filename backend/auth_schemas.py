@@ -137,3 +137,10 @@ class GoogleCompleteRequest(BaseModel):
         if not value.isdigit():
             raise ValueError("Phone number must be 10 digits.")
         return value
+
+
+class ChangePasswordRequest(BaseModel):
+    """Payload for POST /api/auth/change-password."""
+
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=6, max_length=128)

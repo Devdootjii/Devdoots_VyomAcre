@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   RefreshCw, Check, Flag, ShieldCheck, Search, Building2, Users,
-  Layers, Clock, MapPin, Ruler, Phone, Calendar, Crosshair, User, Send,
+  Layers, Clock, MapPin, Ruler, Phone, Calendar, Crosshair, User, Send, Camera,
 } from 'lucide-react';
 import apiClient from '../services/api';
+import MediaGallery from './MediaGallery';
 
 /* ============================================================
    VyomAcre — Admin Panel (mission control, full data)
@@ -146,6 +147,16 @@ function RoofCard({ roof, busy, onAct }) {
           <span className="text-[10px] uppercase tracking-wider text-[#93A096]/70">Listed</span>
           <span className="ml-auto text-xs font-medium text-[#E7EFE9]">{fmtDate(roof.created_at)}</span>
         </div>
+
+        {Array.isArray(roof.media) && roof.media.length > 0 && (
+          <div className="sm:col-span-2">
+            <div className="mb-1.5 flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#93A096]/70">
+              <Camera size={11} />
+              What the owner uploaded ({roof.media.length})
+            </div>
+            <MediaGallery media={roof.media} compact />
+          </div>
+        )}
 
         {roof.verification_message && (
           <div className="rounded-lg border border-[#182420] bg-[#071009] px-3 py-2 sm:col-span-2">
