@@ -156,6 +156,14 @@ export const completeGoogleSignup = async (payload) => {
   return result;
 };
 
+export const changePassword = async (currentPassword, newPassword) => {
+  const res = await apiClient.post('/api/auth/change-password', {
+    current_password: currentPassword,
+    new_password: newPassword,
+  });
+  return res.data;
+};
+
 export const forgotPassword = async (email) => {
   const res = await apiClient.post('/api/auth/forgot-password', { email });
   return res.data;

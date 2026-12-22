@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from auth_dependency import get_current_user
 from auth_models import RoleEnum, User
 from auth_schemas import (
+    ChangePasswordRequest,
     ForgotPasswordRequest,
     GoogleCompleteRequest,
     GoogleLoginRequest,
@@ -420,3 +421,38 @@ def google_signup_complete(payload: GoogleCompleteRequest, db: Session = Depends
         db.rollback()
         logger.exception("Database error during Google sign-up completion")
         return error_response(message="Could not create the account right now.", code=500)
+
+
+@router.post("/change-password")
+def change_password(
+    payload: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Changes the password of the signed-in account.
+
+    Requires the current password — a stolen session token alone should not be
+    enough to lock the real owner out of their account.
+    """
+    try:
+        if not verify_password(payload.current_password, current_user.password_hash):
+            return error_response(message="Your current password is not correct.", code=400)
+
+        if payload.current_password == payload.new_password:
+            return error_response(
+                message="The new password must be different from the current one.", code=400
+            )
+
+        current_user.password_hash = hash_password(payload.new_password)
+        # any pending reset link stops working the moment the password changes
+        current_user.reset_token_hash = None
+        current_user.reset_expires_at = None
+        db.commit()
+
+        return success_response(message="Password changed.", code=200)
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error while changing password")
+        return error_response(message="Could not change the password right now.", code=500)

@@ -185,9 +185,13 @@ const Navbar = () => {
 
               {isLoggedIn ? (
                 <div className="ml-3 flex items-center gap-3 border-l border-[#1C2A22] pl-4">
-                  <span className="text-sm font-medium text-[#93A096]">
+                  <Link
+                    to="/settings"
+                    className="text-sm font-medium text-[#93A096] transition-colors hover:text-[#F4F8F5]"
+                    title="Account settings"
+                  >
                     Hi, {firstName}
-                  </span>
+                  </Link>
 
                   <button
                     onClick={handleLogout}
