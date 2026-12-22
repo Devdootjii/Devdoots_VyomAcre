@@ -1,0 +1,30 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  undefined-vars:
+    name: No undefined variables
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+
+      # A variable that is not defined renders a blank white page in
+      # production. This caught nothing in review twice, so now a machine
+      # checks it on every PR.
+      - name: Check for undefined variables
+        working-directory: frontend
+        run: npx eslint src -c eslint.undef.config.js
