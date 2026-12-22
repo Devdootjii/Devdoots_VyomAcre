@@ -179,7 +179,7 @@ One form for all three roles — email or phone plus password. The backend retur
 | Backend | FastAPI, SQLAlchemy 2.0, Pydantic v2, JWT auth (bcrypt + python-jose) |
 | Database | PostgreSQL (Neon in production) |
 | Geospatial | Google Earth Engine (`earthengine-api`) |
-| AI | Gemini via `google-generativeai` |
+| AI | Groq / OpenRouter / Gemini — whichever key is configured |
 | Hosting | Vercel (frontend) · Render (backend) · Neon (database) |
 
 ---
@@ -307,6 +307,14 @@ These cost us a day each, so they are written down.
   backend runs as a single instance; with more than one, move it to Redis.
 - **Every new column still needs a line in `schema_guard.py`** if it must exist
   on an already-created table — `create_all` will not add it.
+- **The assistant speaks to any of three free providers.** Set `GROQ_API_KEY`
+  (fastest, generous free tier), `OPENROUTER_API_KEY`, or keep `GEMINI_API_KEY`.
+  With none set it answers with a canned message instead of failing. Force one
+  with `AI_PROVIDER`. Gemini alone was not enough: its free tier is 5 requests a
+  minute and its model names keep retiring.
+- **A listing needs 2 photos and 1 video before it can be verified** (video up
+  to 30 seconds). Enforced server-side in `PATCH /api/roofs/{id}/verify`, so the
+  rule cannot be skipped from the UI.
 - **Photos and videos go straight to Cloudinary.** The browser uploads with an
   *unsigned* preset, then tells the backend the URL — no file passes through
   Render, and no API secret is in the bundle. Set `CLOUDINARY_CLOUD_NAME` and
@@ -321,6 +329,8 @@ These cost us a day each, so they are written down.
 - **Password reset needs SMTP.** Without `SMTP_USER` / `SMTP_PASSWORD` the
   endpoint still answers politely but sends nothing, and the UI says so. The
   terminal escape hatch is `python reset_password.py <email-or-phone> <new-password>`.
+- **The old Earth Engine variables on Render are now unused** —
+  `GEE_PRIVATE_KEY_JSON` and `GEE_SERVICE_ACCOUNT` can be deleted.
 - **`google-generativeai` is deprecated** in favour of `google.genai`. It still works; the migration is pending.
 
 ---

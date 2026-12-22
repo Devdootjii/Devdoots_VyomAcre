@@ -295,6 +295,9 @@ def get_media_config():
             "upload_preset": settings.CLOUDINARY_UPLOAD_PRESET or None,
             "max_photos": settings.MAX_PHOTOS_PER_ROOF,
             "max_videos": settings.MAX_VIDEOS_PER_ROOF,
+            "min_photos": settings.MIN_PHOTOS_PER_ROOF,
+            "min_videos": settings.MIN_VIDEOS_PER_ROOF,
+            "max_video_seconds": settings.MAX_VIDEO_SECONDS,
         },
         code=200,
     )
@@ -517,6 +520,22 @@ def verify_roof(
                 message="Roof listing not found.",
                 code=404,
                 error_details={"roof_id": str(roof_id)},
+            )
+
+        # A listing without photos is a claim, not a property. Refuse to
+        # verify one until the owner has uploaded the minimum.
+        photos = sum(1 for m in (roof.media or []) if str(m.media_type).endswith("photo"))
+        videos = sum(1 for m in (roof.media or []) if str(m.media_type).endswith("video"))
+
+        if photos < settings.MIN_PHOTOS_PER_ROOF or videos < settings.MIN_VIDEOS_PER_ROOF:
+            return error_response(
+                message=(
+                    f"This listing needs at least {settings.MIN_PHOTOS_PER_ROOF} photos and "
+                    f"{settings.MIN_VIDEOS_PER_ROOF} video before it can be verified "
+                    f"(it has {photos} photo(s) and {videos} video(s))."
+                ),
+                code=422,
+                error_details={"photos": photos, "videos": videos},
             )
 
         measured = payload.measured_area_sqft if payload else None

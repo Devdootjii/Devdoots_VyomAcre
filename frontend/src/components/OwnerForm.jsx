@@ -537,7 +537,19 @@ const OwnerForm = () => {
               />
               <button
                 type="button"
-                onClick={() => navigate('/owner-dashboard')}
+                onClick={() => {
+                  const media = createdRoof.media || [];
+                  const photos = media.filter((m) => String(m.media_type).includes('photo')).length;
+                  const videos = media.filter((m) => String(m.media_type).includes('video')).length;
+                  if (photos < 2 || videos < 1) {
+                    const go = window.confirm(
+                      'A listing needs at least 2 photos and 1 video before it can be verified.\n\n' +
+                        'You can add them later from your dashboard. Leave now?'
+                    );
+                    if (!go) return;
+                  }
+                  navigate('/owner-dashboard');
+                }}
                 className="mt-4 w-full rounded-xl border border-[#00E585]/40 px-4 py-2.5 text-sm font-semibold text-[#00E585] transition-colors hover:bg-[#00E585]/10"
               >
                 Done — go to my dashboard

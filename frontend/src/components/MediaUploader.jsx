@@ -12,6 +12,25 @@ import { getMediaConfig, addRoofMedia, deleteRoofMedia } from '../services/api';
  * If the deployment has no Cloudinary configured, this renders an honest
  * note instead of a button that would fail.
  */
+/** Reads a video file's length in seconds, so an over-long clip is caught
+ *  before it costs an upload. */
+function videoDuration(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const el = document.createElement('video');
+    el.preload = 'metadata';
+    el.onloadedmetadata = () => {
+      URL.revokeObjectURL(url);
+      resolve(el.duration || 0);
+    };
+    el.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(0);
+    };
+    el.src = url;
+  });
+}
+
 export default function MediaUploader({ roofId, media = [], onChange }) {
   const [config, setConfig] = useState(null);
   const [items, setItems] = useState(media || []);
@@ -114,6 +133,15 @@ export default function MediaUploader({ roofId, media = [], onChange }) {
           setError(`A listing can have at most ${config.max_videos} videos.`);
           continue;
         }
+        if (isVideo) {
+          const seconds = await videoDuration(file);
+          if (seconds && seconds > config.max_video_seconds) {
+            setError(
+              `That video is ${Math.round(seconds)}s long. Keep it under ${config.max_video_seconds} seconds.`
+            );
+            continue;
+          }
+        }
         if (!isVideo && photoRoom <= 0) {
           setError(`A listing can have at most ${config.max_photos} photos.`);
           continue;
@@ -180,6 +208,27 @@ export default function MediaUploader({ roofId, media = [], onChange }) {
         </p>
       </div>
 
+      {/* what the listing needs before anyone will verify it */}
+      <div
+        className={
+          'mb-3 rounded-xl border px-3.5 py-2.5 text-[12px] leading-relaxed ' +
+          (photos.length >= config.min_photos && videos.length >= config.min_videos
+            ? 'border-[#00E585]/25 bg-[#00E585]/[0.06] text-[#4FFFAB]'
+            : 'border-[#E8894E]/30 bg-[#E8894E]/[0.07] text-[#E8894E]')
+        }
+      >
+        {photos.length >= config.min_photos && videos.length >= config.min_videos ? (
+          <>Minimum met — this listing can be verified.</>
+        ) : (
+          <>
+            Needed before verification: <strong>{config.min_photos} photos</strong> and{' '}
+            <strong>{config.min_videos} video</strong> (max {config.max_video_seconds}s).
+            You have {photos.length} photo{photos.length === 1 ? '' : 's'} and {videos.length}{' '}
+            video{videos.length === 1 ? '' : 's'}.
+          </>
+        )}
+      </div>
+
       {/* drop zone */}
       <div
         onDragOver={(e) => {
@@ -205,7 +254,9 @@ export default function MediaUploader({ roofId, media = [], onChange }) {
       >
         <UploadCloud size={22} className="text-[#00E585]" />
         <p className="mt-2 text-sm text-[#E7EFE9]">Drag photos or a short video here</p>
-        <p className="mt-0.5 text-[11px] text-[#5E6B62]">or click to choose — JPG, PNG, MP4</p>
+        <p className="mt-0.5 text-[11px] text-[#5E6B62]">
+          or click to choose — JPG, PNG, MP4 up to {config.max_video_seconds}s
+        </p>
         <input
           ref={inputRef}
           type="file"
