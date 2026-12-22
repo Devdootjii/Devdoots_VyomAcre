@@ -69,7 +69,7 @@ def send_password_reset(to: str, name: str, reset_link: str, minutes: int) -> bo
     html = f"""
     <div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#050A08;padding:28px">
       <div style="max-width:520px;margin:0 auto;background:#0A1410;border:1px solid #1C2A22;border-radius:16px;padding:28px;color:#F4F8F5">
-        <p style="margin:0 0 6px;font-size:18px;font-weight:700"><span style="color:#FF8A3D">Vyom</span><span style="color:#00E585">Acre</span></p>
+        <p style="margin:0 0 6px;font-size:18px;font-weight:700"><span style="color:#E8894E">Vyom</span><span style="color:#00E585">Acre</span></p>
         <p style="margin:0 0 22px;font-size:11px;letter-spacing:.18em;color:#5E6B62">ROOFTOP LEASING</p>
         <p style="margin:0 0 12px;font-size:15px;line-height:1.6">Hi {name or 'there'},</p>
         <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#A9B6AE">

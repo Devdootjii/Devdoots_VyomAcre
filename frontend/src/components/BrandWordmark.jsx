@@ -16,7 +16,7 @@ import React from 'react';
  * once, so the delay is set as its own property.)
  */
 
-const PALETTE = ['#FF8A3D', '#00E585', '#FFB067', '#3DFFB0'];
+const PALETTE = ['#E8894E', '#00E585', '#F6C177', '#2FE39A'];
 
 export default function BrandWordmark({
   text = 'VyomAcre',
@@ -41,19 +41,21 @@ export default function BrandWordmark({
           display: inline-block;
           will-change: color, transform;
           animation-name: vy-wm-shift;
-          animation-duration: 10s;
+          animation-duration: 6s;
           animation-timing-function: linear;
           animation-iteration-count: infinite;
           transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .vy-wm-wrap:hover .vy-wm-letter { transform: translateY(-0.06em); }
 
+        /* Four stops, evenly spaced, so the colour clearly travels rather
+           than drifting almost imperceptibly like the first version. */
         @keyframes vy-wm-shift {
-          0%   { color: #FF8A3D; }
+          0%   { color: #E8894E; }
           25%  { color: #00E585; }
-          50%  { color: #FFB067; }
-          75%  { color: #3DFFB0; }
-          100% { color: #FF8A3D; }
+          50%  { color: #F6C177; }
+          75%  { color: #2FE39A; }
+          100% { color: #E8894E; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -68,7 +70,7 @@ export default function BrandWordmark({
             className="vy-wm-letter"
             style={{
               // stagger: each letter starts further along the cycle
-              animationDelay: `${(-i * 0.42).toFixed(2)}s`,
+              animationDelay: `${(-i * 0.28).toFixed(2)}s`,
               color: PALETTE[i % PALETTE.length],
             }}
             aria-hidden="true"
