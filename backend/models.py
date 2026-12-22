@@ -38,7 +38,7 @@ class VerificationStatusEnum(str, enum.Enum):
     Separate from RoofStatusEnum, which is the human/admin approval status.
     """
     pending_verification = "pending_verification"  # background task hasn't run yet
-    verified = "verified"                            # submitted area roughly matches GEE estimate
+    verified = "verified"                            # an admin checked the roof on satellite imagery
     flagged = "flagged"                               # submitted area differs significantly
     verification_failed = "verification_failed"       # GEE call itself failed
 

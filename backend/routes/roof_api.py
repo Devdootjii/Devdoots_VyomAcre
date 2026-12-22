@@ -24,7 +24,6 @@ from schemas import (
     RoofMediaOut,
     RoofStatusUpdate,
 )
-from services.verification_service import run_area_verification
 from utils.response_helper import error_response, success_response
 
 logger = logging.getLogger("vyomacre.roof_api")
@@ -54,10 +53,8 @@ def add_roof_listing(
     roof under someone else's name/phone. Harsh's OwnerForm.jsx can keep
     sending those fields — they're just ignored server-side now.
 
-    Day 4: after the listing is saved, a background task (run_area_verification)
-    is scheduled to cross-check the submitted area against a GEE-estimated
-    polygon area. This runs *after* the response is sent — the owner does
-    not wait on a GEE round-trip to get their success response.
+    Dec 2026: the listing is saved and waits for a manual check. There is no
+    automatic area estimate any more — see PATCH /{roof_id}/verify.
     """
     try:
         # area_sqft is optional on the request now (PDF: "estimated_area_sqft
@@ -199,12 +196,28 @@ def get_roof_listings(
 
 
 @router.get("/owner/{phone_number}")
-def get_roofs_by_owner(phone_number: str, db: Session = Depends(get_db)):
+def get_roofs_by_owner(
+    phone_number: str,
+    current_user: User = Depends(require_owner),
+    db: Session = Depends(get_db),
+):
     """
     Fetch all listings submitted by one owner (Day 5-7 — Harsh's Owner
     Status Dashboard). Owners don't know their listing's UUID, but they
     do know their own phone number, so that's the lookup key here.
+
+    Dec 2026: this used to be public. Anyone could pass a phone number and get
+    back every property registered to it — a free way to link a person to an
+    address. It now requires the owner's own token and only answers for their
+    own number (admins may look up anyone).
     """
+    role = getattr(current_user.role, "value", current_user.role)
+    if role != "admin" and phone_number != current_user.phone:
+        return error_response(
+            message="You can only view your own listings.",
+            code=403,
+        )
+
     try:
         roofs = (
             db.query(RoofListing)

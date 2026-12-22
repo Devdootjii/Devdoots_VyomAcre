@@ -276,7 +276,7 @@ export default function OwnerStatusDashboard() {
               const v = verifOf(roof);
               const listing = listingOf(roof);
               const area = roof.area_sqft ?? roof.estimated_area_sqft ?? roof.gee_estimated_area_sqft;
-              const gee = roof.gee_estimated_area_sqft;
+              const measured = roof.measured_area_sqft;
 
               return (
                 <motion.article
@@ -339,11 +339,11 @@ export default function OwnerStatusDashboard() {
                       </span>
                     </div>
 
-                    {gee != null && (
+                    {measured != null && (
                       <div className="flex items-center gap-2 rounded-lg border border-[#182420] bg-[#071009] px-3 py-2">
                         <Satellite size={12} className="flex-none text-[#00E585]" />
-                        <span className="text-[10px] uppercase tracking-wider text-[#93A096]/70">Satellite estimate</span>
-                        <span className="ml-auto text-xs font-medium text-[#00E585]/80">{fmtNum(gee)} sq ft</span>
+                        <span className="text-[10px] uppercase tracking-wider text-[#93A096]/70">Checked area</span>
+                        <span className="ml-auto text-xs font-medium text-[#00E585]/80">{fmtNum(measured)} sq ft</span>
                       </div>
                     )}
 

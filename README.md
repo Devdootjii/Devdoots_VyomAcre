@@ -299,6 +299,12 @@ These cost us a day each, so they are written down.
   gateway: the rent ledger records what is owed, and "Pay via UPI" opens the
   company's own UPI app to pay the owner directly. Holding funds would make
   this a payment aggregator, which needs an RBI licence.
+- **`JWT_SECRET` must be set in production.** The app refuses to start if
+  `APP_ENV=production` and the secret is still the development default from the
+  repository — a forgeable token would let anyone act as an admin.
+- **Rate limiting is in memory** (`ratelimit.py`): 10 login attempts a minute per
+  IP, 5 signups, 3 password resets, 20 AI questions. It works because the
+  backend runs as a single instance; with more than one, move it to Redis.
 - **Every new column still needs a line in `schema_guard.py`** if it must exist
   on an already-created table — `create_all` will not add it.
 - **Photos and videos go straight to Cloudinary.** The browser uploads with an
