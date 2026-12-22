@@ -38,7 +38,7 @@ function BrandPanel({ title, subtitle, lines }) {
 
       <div className="relative z-10">
         <Link to="/" className="vy-head text-lg font-semibold tracking-tight">
-          Vyom<span className="text-[#00E585]">Acre</span>
+          <span className="text-[#FF8A3D]">Vyom</span><span className="text-[#00E585]">Acre</span>
         </Link>
       </div>
 

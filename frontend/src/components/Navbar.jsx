@@ -155,10 +155,10 @@ const Navbar = () => {
                 </span>
               </span>
               <span
-                className="text-xl font-bold tracking-tight text-[#F4F8F5] transition-transform duration-300 group-hover:scale-[1.02]"
+                className="text-xl font-bold tracking-tight text-[#FF8A3D] transition-transform duration-300 group-hover:scale-[1.02]"
                 style={{ fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif" }}
               >
-                Vyom<span className="text-[#00E585]">Acre</span>
+                <span className="text-[#FF8A3D]">Vyom</span><span className="text-[#00E585]">Acre</span>
               </span>
             </Link>
 

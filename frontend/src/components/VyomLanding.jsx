@@ -7,6 +7,7 @@ import {
   Zap, Eye, Layers, Clock, TrendingUp, Check, X, Radar, FileCheck, Globe, IndianRupee,
 } from 'lucide-react';
 import Lenis from 'lenis';
+import BrandWordmark from './BrandWordmark';
 
 /* ============================================================
    VyomAcre — Landing Page v3 (Style A: Dark Premium, INTERACTIVE)
@@ -808,6 +809,25 @@ export default function VyomLanding() {
           <p className="mt-14 inline-flex items-center gap-2 text-xs text-[#5E6B62]">
             <Globe size={13} className="text-[#00E585]/60" />
             Built on Google Earth Engine · Powered by Gemini AI · Live in production
+          </p>
+        </div>
+      </section>
+
+      {/* ============ BRAND BAND — the wordmark in motion ============ */}
+      <section className="relative overflow-hidden border-t border-[#121D17] px-6 py-20 sm:px-10 lg:px-16">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[380px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF8A3D]/[0.05] blur-[130px]"
+        />
+        <div className="relative mx-auto max-w-6xl text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#5E6B62]">
+            Every rooftop, accounted for
+          </p>
+          <div className="mt-8 text-[clamp(2.6rem,11vw,8.5rem)]">
+            <BrandWordmark />
+          </div>
+          <p className="mt-8 text-sm text-[#5E6B62]">
+            Empty roofs, idle land, and the businesses that need them — in one place.
           </p>
         </div>
       </section>

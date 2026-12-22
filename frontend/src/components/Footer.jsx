@@ -90,7 +90,7 @@ export default function Footer() {
           <div className="max-w-sm">
             <Link to="/" aria-label="VyomAcre home">
               <span className="text-2xl font-bold tracking-tight text-[#F4F8F5]" style={{ fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif" }}>
-                Vyom<span className="text-[#00E585]">Acre</span>
+                <span className="text-[#FF8A3D]">Vyom</span><span className="text-[#00E585]">Acre</span>
               </span>
             </Link>
 

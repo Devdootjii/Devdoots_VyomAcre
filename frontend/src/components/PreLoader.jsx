@@ -145,7 +145,7 @@ export default function PreLoader({ onComplete }) {
           }}
           className="text-4xl font-semibold tracking-[-0.055em] drop-shadow-[0_0_12px_rgba(0,255,135,0.3)] sm:text-5xl"
         >
-          <span className="text-white">Vyom</span>
+          <span className="text-[#FF8A3D]">Vyom</span>
           <span className="text-[#00FF87]">Acre</span>
         </motion.h1>
 
