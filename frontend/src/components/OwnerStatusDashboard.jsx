@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   RefreshCw, Building2, Ruler, Crosshair, Satellite, ShieldCheck,
-  AlertTriangle, Clock, Plus, Layers, Home, Check, X,
+  AlertTriangle, Clock, Plus, Layers, Home, Check, X, Image as ImageIcon,
 } from 'lucide-react';
 import { getOwnerRoofs } from '../services/api';
+import MediaUploader from './MediaUploader';
 
 /* ============================================================
    VyomAcre — Owner Dashboard (property tracker)
@@ -83,6 +84,7 @@ function Stage({ icon: Icon, label, state }) {
 
 export default function OwnerStatusDashboard() {
   const [roofs, setRoofs] = useState([]);
+  const [openMedia, setOpenMedia] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -362,6 +364,32 @@ export default function OwnerStatusDashboard() {
                         <p className="mt-1 text-xs leading-5 text-[#C9D6CC]">{roof.verification_message}</p>
                       </div>
                     )}
+                    <div className="sm:col-span-2">
+                      <button
+                        type="button"
+                        onClick={() => setOpenMedia((cur) => (cur === roof.id ? null : roof.id))}
+                        className="flex w-full items-center gap-2 rounded-lg border border-[#182420] bg-[#071009] px-3 py-2 text-left transition-colors hover:border-[#00E585]/30"
+                      >
+                        <ImageIcon size={12} className="flex-none text-[#00E585]" />
+                        <span className="text-[10px] uppercase tracking-wider text-[#93A096]/70">Photos &amp; videos</span>
+                        <span className="ml-auto text-xs font-medium text-[#E7EFE9]">
+                          {Array.isArray(roof.media) && roof.media.length > 0
+                            ? `${roof.media.length} added`
+                            : 'Add photos'}
+                        </span>
+                      </button>
+                      {openMedia === roof.id && (
+                        <div className="mt-3 rounded-lg border border-[#182420] bg-[#0A1410] p-3">
+                          <MediaUploader
+                            roofId={roof.id}
+                            media={roof.media || []}
+                            onChange={(next) =>
+                              setRoofs((prev) => prev.map((r) => (r.id === roof.id ? { ...r, media: next } : r)))
+                            }
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </motion.article>
               );

@@ -157,3 +157,20 @@ export const resetPassword = async (token, newPassword) => {
   });
   return res.data;
 };
+
+// --- Roof photos and videos (Dec 2026) ---
+
+export const getMediaConfig = async () => {
+  const res = await apiClient.get('/api/roofs/media-config');
+  return res.data;
+};
+
+export const addRoofMedia = async (roofId, payload) => {
+  const res = await apiClient.post(`/api/roofs/${roofId}/media`, payload);
+  return res.data;
+};
+
+export const deleteRoofMedia = async (roofId, mediaId) => {
+  const res = await apiClient.delete(`/api/roofs/${roofId}/media/${mediaId}`);
+  return res.data;
+};

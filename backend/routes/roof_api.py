@@ -13,9 +13,16 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from auth_dependency import require_admin, require_owner
+from config import settings
 from auth_models import User
-from models import RoofListing, RoofStatusEnum, VerificationStatusEnum
-from schemas import RoofListingCreate, RoofListingOut, RoofStatusUpdate
+from models import MediaTypeEnum, RoofListing, RoofMedia, RoofStatusEnum, VerificationStatusEnum
+from schemas import (
+    RoofListingCreate,
+    RoofListingOut,
+    RoofMediaCreate,
+    RoofMediaOut,
+    RoofStatusUpdate,
+)
 from services.verification_service import run_area_verification
 from utils.response_helper import error_response, success_response
 
@@ -252,6 +259,136 @@ def get_verified_roof_listings(db: Session = Depends(get_db)):
             code=500,
             error_details={"reason": str(db_err.__class__.__name__)},
         )
+
+
+# ---------------------------------------------------------------------------
+# Photos and videos (Dec 2026)
+# ---------------------------------------------------------------------------
+
+@router.get("/media-config")
+def get_media_config():
+    """
+    Public: tells the frontend whether uploads are switched on, and where to
+    send the files. The Cloudinary cloud name and an *unsigned* upload preset
+    are public by design — they are what every browser using this page needs.
+    """
+    enabled = bool(settings.CLOUDINARY_CLOUD_NAME and settings.CLOUDINARY_UPLOAD_PRESET)
+    return success_response(
+        message="Media upload configuration.",
+        data={
+            "enabled": enabled,
+            "cloud_name": settings.CLOUDINARY_CLOUD_NAME or None,
+            "upload_preset": settings.CLOUDINARY_UPLOAD_PRESET or None,
+            "max_photos": settings.MAX_PHOTOS_PER_ROOF,
+            "max_videos": settings.MAX_VIDEOS_PER_ROOF,
+        },
+        code=200,
+    )
+
+
+@router.post("/{roof_id}/media")
+def add_roof_media(
+    roof_id: uuid.UUID,
+    payload: RoofMediaCreate,
+    current_user: User = Depends(require_owner),
+    db: Session = Depends(get_db),
+):
+    """
+    Attaches an already-uploaded file to a roof.
+
+    The browser uploads to Cloudinary first, then calls this with the URL —
+    so no large file ever passes through this server. The URL is checked
+    against our own Cloudinary cloud, otherwise anyone could attach any
+    address on the internet to their listing.
+    """
+    try:
+        roof = db.query(RoofListing).filter(RoofListing.id == roof_id).first()
+        if roof is None:
+            return error_response(message="Roof listing not found.", code=404)
+
+        if roof.phone_number != current_user.phone:
+            return error_response(
+                message="You can only add photos to your own listings.", code=403
+            )
+
+        media_type = (payload.media_type or "").strip().lower()
+        if media_type not in ("photo", "video"):
+            return error_response(message="media_type must be 'photo' or 'video'.", code=422)
+
+        expected_prefix = f"https://res.cloudinary.com/{settings.CLOUDINARY_CLOUD_NAME}/"
+        if not settings.CLOUDINARY_CLOUD_NAME or not payload.url.startswith(expected_prefix):
+            return error_response(
+                message="That file address is not from the configured image host.", code=422
+            )
+
+        existing = db.query(RoofMedia).filter(RoofMedia.roof_id == roof_id).all()
+        photos = sum(1 for m in existing if str(m.media_type).endswith("photo"))
+        videos = sum(1 for m in existing if str(m.media_type).endswith("video"))
+
+        if media_type == "photo" and photos >= settings.MAX_PHOTOS_PER_ROOF:
+            return error_response(
+                message=f"A listing can have at most {settings.MAX_PHOTOS_PER_ROOF} photos.", code=422
+            )
+        if media_type == "video" and videos >= settings.MAX_VIDEOS_PER_ROOF:
+            return error_response(
+                message=f"A listing can have at most {settings.MAX_VIDEOS_PER_ROOF} videos.", code=422
+            )
+
+        media = RoofMedia(
+            roof_id=roof_id,
+            media_type=MediaTypeEnum(media_type),
+            url=payload.url,
+            public_id=payload.public_id,
+        )
+        db.add(media)
+        db.commit()
+        db.refresh(media)
+
+        return success_response(
+            message="Added to the listing.",
+            data=RoofMediaOut.model_validate(media),
+            code=201,
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error while adding media to roof %s", roof_id)
+        return error_response(message="Could not save that file. Please try again.", code=500)
+
+
+@router.delete("/{roof_id}/media/{media_id}")
+def delete_roof_media(
+    roof_id: uuid.UUID,
+    media_id: uuid.UUID,
+    current_user: User = Depends(require_owner),
+    db: Session = Depends(get_db),
+):
+    """Removes a photo/video from a listing. Owner only."""
+    try:
+        roof = db.query(RoofListing).filter(RoofListing.id == roof_id).first()
+        if roof is None:
+            return error_response(message="Roof listing not found.", code=404)
+        if roof.phone_number != current_user.phone:
+            return error_response(
+                message="You can only remove photos from your own listings.", code=403
+            )
+
+        media = (
+            db.query(RoofMedia)
+            .filter(RoofMedia.id == media_id, RoofMedia.roof_id == roof_id)
+            .first()
+        )
+        if media is None:
+            return error_response(message="That file is not on this listing.", code=404)
+
+        db.delete(media)
+        db.commit()
+        return success_response(message="Removed.", data=None, code=200)
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error while deleting media %s", media_id)
+        return error_response(message="Could not remove that file.", code=500)
 
 
 @router.get("/{roof_id}")
