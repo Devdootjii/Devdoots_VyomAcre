@@ -175,7 +175,7 @@ export default function OwnerStatusDashboard() {
               Your <span className="text-[#00E585]">rooftops</span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#93A096]">
-              Track every listing with its satellite verification and lease status.
+              Track every listing with its verification and lease status.
               Updates automatically every 30 seconds.
             </p>
           </div>
@@ -260,7 +260,7 @@ export default function OwnerStatusDashboard() {
 
             <h2 className="vy-head mt-8 text-2xl font-semibold">No rooftops listed yet</h2>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-[#93A096]">
-              Add your first rooftop and watch the satellite engine verify it on the map.
+              Add your first rooftop — we check it on satellite imagery before it goes live.
             </p>
             <Link
               to="/owner/new-roof"

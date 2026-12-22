@@ -140,7 +140,7 @@ const QUICK_ACTIONS = [
   {
     icon: Building2,
     title: 'List your roof',
-    desc: 'Add your rooftop in minutes and get it satellite-verified for businesses to discover.',
+    desc: 'Add your rooftop in minutes — we check it on satellite imagery before businesses can discover it.',
     action: 'link',
     to: '/owner/new-roof',
   },
@@ -156,9 +156,9 @@ const QUICK_ACTIONS = [
 const FAQS = [
   {
     id: 1,
-    question: 'How does AI satellite verification work?',
+    question: 'How do you check a roof?',
     answer:
-      'VyomAcre combines satellite and geospatial data with AI-assisted analysis to evaluate rooftop listings and their surrounding context. This helps identify location consistency and improves confidence before a space is presented as verified.',
+      'A person opens your roof on high-resolution satellite imagery, traces the outline and records the usable area, then compares it with the area you declared and the photos you uploaded. Nothing is listed as verified until that check is done.',
   },
   {
     id: 2,
@@ -182,7 +182,7 @@ const FAQS = [
     id: 5,
     question: 'How do I list my rooftop?',
     answer:
-      'Create an owner account, open List Your Roof, and submit your property details — location, approximate rooftop area and access notes. Our satellite engine then cross-checks the location, and once verified, your rooftop becomes discoverable to businesses looking for space.',
+      'Create an owner account, open List Your Roof, and submit your property details — location, approximate rooftop area and access notes. We then check the roof on satellite imagery and compare it with your photos — once verified, your rooftop becomes discoverable to businesses looking for space.',
   },
   {
     id: 6,
@@ -241,7 +241,7 @@ export default function Help() {
             </h1>
 
             <p className="mx-auto mt-8 max-w-xl text-sm leading-7 text-[#93A096] sm:text-base sm:leading-8">
-              Answers about rooftop leasing, satellite verification and the VyomAcre
+              Answers about rooftop leasing, verification and the VyomAcre
               marketplace — plus an AI assistant that never sleeps.
             </p>
 

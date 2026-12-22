@@ -381,14 +381,12 @@ export default function Agreement() {
                   {roof.area_sqft ? `${Number(roof.area_sqft).toLocaleString('en-IN')} sq ft` : '—'}
                 </td>
               </tr>
-              {roof.gee_estimated_area_sqft ? (
+              {roof.measured_area_sqft ? (
                 <tr className="border-t border-[#e5e5e5]">
-                  <td className="py-2 pr-4 text-[#555]">Satellite estimate</td>
+                  <td className="py-2 pr-4 text-[#555]">Area checked on satellite imagery</td>
                   <td className="py-2">
-                    {Number(roof.gee_estimated_area_sqft).toLocaleString('en-IN')} sq ft
-                    <span className="ml-1 text-[11px] text-[#888]">
-                      (pre-screen, not a measurement)
-                    </span>
+                    {Number(roof.measured_area_sqft).toLocaleString('en-IN')} sq ft
+                    <span className="ml-1 text-[11px] text-[#888]">(traced by hand)</span>
                   </td>
                 </tr>
               ) : null}
