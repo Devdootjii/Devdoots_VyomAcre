@@ -45,6 +45,11 @@ class User(Base):
 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
 
+    # --- Rent collection (Dec 2026) ---
+    # The owner's UPI id, so a company can pay the rent straight into their
+    # account. VyomAcre never holds the money — it only builds the link.
+    upi_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+
     # --- Password reset (Dec 2026) ---
     # Only a SHA-256 of the token is stored, so a database leak cannot be
     # replayed to reset anyone's password. Both columns are cleared the

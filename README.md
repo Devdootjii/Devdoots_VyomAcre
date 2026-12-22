@@ -205,6 +205,10 @@ Base URL: `https://devdoots-vyomacre-y0gr.onrender.com` — interactive docs at 
 | GET | `/api/lease-requests/mine` | seeker |
 | PATCH | `/api/lease-requests/{id}` | owner — body `{"status": "accepted" \| "rejected"}`, plus optional `monthly_rent`, `lease_months`, `start_date` |
 | GET | `/api/lease-requests/{id}/agreement` | owner of the roof, the seeker who sent it, or admin |
+| GET | `/api/lease-requests/{id}/rent` | owner, seeker or admin — months, paid and due |
+| POST | `/api/lease-requests/{id}/rent/schedule` | owner — builds the months from the agreed terms |
+| PATCH | `/api/lease-requests/{id}/rent/{entry_id}` | owner — mark a month paid or due |
+| POST | `/api/auth/upi-id` | any signed-in owner — where the rent should land |
 | GET | `/api/admin/roofs`, `/api/admin/stats` | admin |
 | GET | `/api/admin/users` | admin — every account, searchable, with counts |
 | GET | `/api/admin/leases` | admin — every lease request with roof and seeker |
@@ -291,6 +295,10 @@ These cost us a day each, so they are written down.
 - **SQLAlchemy is pinned below 2.1.** From 2.1 the `postgresql://` prefix resolves to `psycopg` (v3) instead of `psycopg2`, and the app dies at startup with `ModuleNotFoundError: No module named 'psycopg'`. `database.py` also forces the driver explicitly.
 - **Neon, not a Render free database.** Render's free Postgres expires after 30 days and then refuses connections; the backend crashes on startup because it creates tables at boot. Neon's free tier does not expire.
 - **Render free web services sleep** after 15 minutes. The first request takes about 50 seconds — wake it before a demo.
+- **VyomAcre never holds money.** There is no payout engine and no payment
+  gateway: the rent ledger records what is owed, and "Pay via UPI" opens the
+  company's own UPI app to pay the owner directly. Holding funds would make
+  this a payment aggregator, which needs an RBI licence.
 - **Every new column still needs a line in `schema_guard.py`** if it must exist
   on an already-created table — `create_all` will not add it.
 - **Photos and videos go straight to Cloudinary.** The browser uploads with an

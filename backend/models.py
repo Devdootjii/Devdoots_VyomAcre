@@ -276,3 +276,43 @@ class RoofMedia(Base):
 
     def __repr__(self) -> str:
         return f"<RoofMedia {self.media_type} roof={self.roof_id}>"
+
+
+class RentStatusEnum(str, enum.Enum):
+    due = "due"
+    paid = "paid"
+
+
+class RentEntry(Base):
+    """
+    One month of rent on a lease (Dec 2026).
+
+    VyomAcre is not a payment processor: no money passes through this
+    application. The entry records what is owed and whether the two parties
+    say it was paid, and the UPI link is built on the client so the company
+    pays the owner directly.
+    """
+
+    __tablename__ = "rent_entries"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True
+    )
+    lease_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("lease_requests.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    # "2027-01" — the month this instalment belongs to
+    period: Mapped[str] = mapped_column(String(7), nullable=False)
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[RentStatusEnum] = mapped_column(
+        String(10), nullable=False, default=RentStatusEnum.due, server_default=RentStatusEnum.due.value
+    )
+    paid_on: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    note: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<RentEntry {self.period} {self.amount} {self.status}>"

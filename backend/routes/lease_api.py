@@ -31,6 +31,7 @@ Seeker identity note:
 
 import logging
 import uuid
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.exc import SQLAlchemyError
@@ -39,9 +40,18 @@ from sqlalchemy.orm import Session
 from database import get_db
 from auth_dependency import get_current_user, require_owner, require_seeker
 from auth_models import User
-from models import LeaseRequest, LeaseStatusEnum, RoofListing, RoofStatusEnum
+from models import (
+    LeaseRequest,
+    LeaseStatusEnum,
+    RentEntry,
+    RentStatusEnum,
+    RoofListing,
+    RoofStatusEnum,
+)
 from schemas import (
     AgreementOut,
+    RentEntryOut,
+    RentMarkUpdate,
     AgreementParty,
     AgreementRoof,
     AgreementTerms,
@@ -346,7 +356,15 @@ def get_lease_agreement(
                 verification_status=getattr(roof.verification_status, "value", roof.verification_status),
                 gee_estimated_area_sqft=roof.gee_estimated_area_sqft,
             ),
-            owner=AgreementParty(name=roof.owner_name, phone=roof.phone_number),
+            owner=AgreementParty(
+                name=roof.owner_name,
+                phone=roof.phone_number,
+                upi_id=(
+                    db.query(User).filter(User.phone == roof.phone_number).first().upi_id
+                    if db.query(User).filter(User.phone == roof.phone_number).first()
+                    else None
+                ),
+            ),
             seeker=AgreementParty(
                 name=(seeker_user.name if seeker_user else lease.company_name),
                 phone=(seeker_user.phone if seeker_user else None),
@@ -370,3 +388,182 @@ def get_lease_agreement(
             code=500,
             error_details={"reason": str(db_err.__class__.__name__)},
         )
+
+
+# ---------------------------------------------------------------------------
+# Rent ledger (Dec 2026)
+#
+# VyomAcre is not a payment processor and never touches the money. These
+# endpoints record what is owed, let the owner tick months off, and hand the
+# company a UPI link that pays the owner directly.
+# ---------------------------------------------------------------------------
+
+def _lease_parties(lease, db):
+    """Returns (roof, is_owner, is_seeker, is_admin) for the current request."""
+    return db.query(RoofListing).filter(RoofListing.id == lease.roof_id).first()
+
+
+def _can_view(lease, roof, current_user, db) -> bool:
+    role = getattr(current_user.role, "value", current_user.role)
+    if role == "admin":
+        return True
+    if roof is not None and roof.phone_number == current_user.phone:
+        return True
+    return lease.seeker_id is not None and lease.seeker_id == current_user.id
+
+
+def _is_owner(roof, current_user) -> bool:
+    return roof is not None and roof.phone_number == current_user.phone
+
+
+@router.get("/{lease_request_id}/rent")
+def get_rent_ledger(
+    lease_request_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """The month-by-month rent list for one lease, with a small summary."""
+    try:
+        lease = db.query(LeaseRequest).filter(LeaseRequest.id == lease_request_id).first()
+        if lease is None:
+            return error_response(message="Lease request not found.", code=404)
+
+        roof = _lease_parties(lease, db)
+        if not _can_view(lease, roof, current_user, db):
+            return error_response(message="You do not have access to this lease.", code=403)
+
+        entries = (
+            db.query(RentEntry)
+            .filter(RentEntry.lease_id == lease_request_id)
+            .order_by(RentEntry.period.asc())
+            .all()
+        )
+
+        paid = sum(e.amount for e in entries if getattr(e.status, "value", e.status) == "paid")
+        total = sum(e.amount for e in entries)
+
+        return success_response(
+            message=f"{len(entries)} month(s).",
+            data={
+                "entries": [RentEntryOut.model_validate(e) for e in entries],
+                "summary": {"months": len(entries), "total": total, "paid": paid, "due": total - paid},
+                "can_edit": _is_owner(roof, current_user),
+                "upi_id": (
+                    db.query(User).filter(User.phone == roof.phone_number).first().upi_id
+                    if roof and db.query(User).filter(User.phone == roof.phone_number).first()
+                    else None
+                ),
+            },
+            code=200,
+        )
+
+    except SQLAlchemyError:
+        logger.exception("Database error while reading rent ledger for %s", lease_request_id)
+        return error_response(message="Could not load the rent ledger.", code=500)
+
+
+@router.post("/{lease_request_id}/rent/schedule")
+def create_rent_schedule(
+    lease_request_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Builds the month-by-month list from the agreed terms.
+
+    Owner only, and only once — running it twice would double the rent.
+    """
+    try:
+        lease = db.query(LeaseRequest).filter(LeaseRequest.id == lease_request_id).first()
+        if lease is None:
+            return error_response(message="Lease request not found.", code=404)
+
+        roof = _lease_parties(lease, db)
+        if not _is_owner(roof, current_user):
+            return error_response(message="Only the owner can create the rent schedule.", code=403)
+
+        if getattr(lease.status, "value", lease.status) != "accepted":
+            return error_response(message="Accept the request before creating a rent schedule.", code=409)
+
+        if not lease.monthly_rent or not lease.lease_months:
+            return error_response(
+                message="Set the monthly rent and duration on the agreement first.", code=422
+            )
+
+        existing = db.query(RentEntry).filter(RentEntry.lease_id == lease_request_id).count()
+        if existing:
+            return error_response(message="A rent schedule already exists for this lease.", code=409)
+
+        start = lease.start_date or datetime.now(timezone.utc).date()
+        entries = []
+        for i in range(lease.lease_months):
+            month = start.month - 1 + i
+            year = start.year + month // 12
+            period = f"{year}-{month % 12 + 1:02d}"
+            entries.append(
+                RentEntry(
+                    lease_id=lease_request_id,
+                    period=period,
+                    amount=lease.monthly_rent,
+                    status=RentStatusEnum.due,
+                )
+            )
+
+        db.add_all(entries)
+        db.commit()
+
+        return success_response(
+            message=f"Created {len(entries)} month(s) of rent.",
+            data={"months": len(entries)},
+            code=201,
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error while creating rent schedule for %s", lease_request_id)
+        return error_response(message="Could not create the rent schedule.", code=500)
+
+
+@router.patch("/{lease_request_id}/rent/{entry_id}")
+def mark_rent_entry(
+    lease_request_id: uuid.UUID,
+    entry_id: uuid.UUID,
+    payload: RentMarkUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Owner marks a month as paid (or puts it back to due)."""
+    try:
+        lease = db.query(LeaseRequest).filter(LeaseRequest.id == lease_request_id).first()
+        if lease is None:
+            return error_response(message="Lease request not found.", code=404)
+
+        roof = _lease_parties(lease, db)
+        if not _is_owner(roof, current_user):
+            return error_response(message="Only the owner can update the rent ledger.", code=403)
+
+        entry = (
+            db.query(RentEntry)
+            .filter(RentEntry.id == entry_id, RentEntry.lease_id == lease_request_id)
+            .first()
+        )
+        if entry is None:
+            return error_response(message="That month is not on this lease.", code=404)
+
+        new_status = (payload.status or "").strip().lower()
+        if new_status not in ("paid", "due"):
+            return error_response(message="status must be 'paid' or 'due'.", code=422)
+
+        entry.status = RentStatusEnum(new_status)
+        entry.paid_on = datetime.now(timezone.utc).date() if new_status == "paid" else None
+        if payload.note is not None:
+            entry.note = payload.note
+        db.commit()
+        db.refresh(entry)
+
+        return success_response(message="Updated.", data=RentEntryOut.model_validate(entry), code=200)
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error while updating rent entry %s", entry_id)
+        return error_response(message="Could not update that month.", code=500)

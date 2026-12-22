@@ -1,6 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getAgreement, updateLeaseRequest } from '../services/api';
+import {
+  getAgreement,
+  updateLeaseRequest,
+  getRentLedger,
+  createRentSchedule,
+  markRentEntry,
+} from '../services/api';
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                             */
@@ -70,6 +76,10 @@ export default function Agreement() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
+  const [ledger, setLedger] = useState(null);
+  const [rentError, setRentError] = useState('');
+  const [rentBusy, setRentBusy] = useState('');
+
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -92,6 +102,20 @@ export default function Agreement() {
       alive = false;
     };
   }, [id]);
+
+  const loadLedger = useCallback(async () => {
+    try {
+      const res = await getRentLedger(id);
+      setLedger(res?.data ?? res);
+      setRentError('');
+    } catch (err) {
+      setRentError(err?.response?.data?.message || 'Could not load the rent ledger.');
+    }
+  }, [id]);
+
+  useEffect(() => {
+    if (data) loadLedger();
+  }, [data, loadLedger]);
 
   const termsMissing = useMemo(() => {
     if (!data) return false;
@@ -464,6 +488,127 @@ export default function Agreement() {
           by a lawyer before signing if the lease is large.
         </footer>
       </article>
+
+      {/* rent ledger — VyomAcre records, the two parties pay each other */}
+      {data?.terms?.monthly_rent && (
+        <section className="no-print mt-8 rounded-2xl border border-[#1C2A22] bg-[#071009] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-[#F4F8F5]">Rent</h2>
+              <p className="mt-1 text-xs text-[#93A096]">
+                {ledger?.upi_id
+                  ? `Paid directly to ${ledger.upi_id} from the company's UPI app.`
+                  : 'The owner has not added a UPI id yet.'}
+              </p>
+            </div>
+
+            {ledger && ledger.summary.months > 0 && (
+              <div className="flex gap-5 text-right text-xs">
+                <div>
+                  <p className="text-[#5E6B62]">Paid</p>
+                  <p className="text-sm font-semibold text-[#00E585]">
+                    ₹{ledger.summary.paid.toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[#5E6B62]">Due</p>
+                  <p className="text-sm font-semibold text-[#E8894E]">
+                    ₹{ledger.summary.due.toLocaleString('en-IN')}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {rentError && <p className="mt-3 text-xs text-red-300">{rentError}</p>}
+
+          {ledger && ledger.summary.months === 0 ? (
+            <div className="mt-4">
+              <p className="text-sm text-[#93A096]">
+                No months created yet — they come from the rent and duration above.
+              </p>
+              {ledger.can_edit && (
+                <button
+                  onClick={async () => {
+                    setRentBusy('schedule');
+                    try {
+                      await createRentSchedule(id);
+                      await loadLedger();
+                    } catch (err) {
+                      setRentError(err?.response?.data?.message || 'Could not create the schedule.');
+                    } finally {
+                      setRentBusy('');
+                    }
+                  }}
+                  disabled={rentBusy === 'schedule'}
+                  className="mt-3 rounded-xl bg-[#00E585] px-5 py-2.5 text-sm font-semibold text-[#04160C] disabled:opacity-60"
+                >
+                  {rentBusy === 'schedule' ? 'Creating…' : 'Create rent schedule'}
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="mt-4 divide-y divide-[#121D17]">
+              {ledger?.entries?.map((e) => {
+                const paid = e.status === 'paid';
+                const upi = ledger.upi_id;
+                const payLink = upi
+                  ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(
+                      owner.name || 'Owner'
+                    )}&am=${e.amount}&cu=INR&tn=${encodeURIComponent(`Rent ${e.period}`)}`
+                  : null;
+
+                return (
+                  <div key={e.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+                    <span className="font-mono text-xs text-[#93A096]">{e.period}</span>
+                    <span className="text-[#F4F8F5]">₹{e.amount.toLocaleString('en-IN')}</span>
+                    <span
+                      className={
+                        'rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ' +
+                        (paid
+                          ? 'border-[#00E585]/40 bg-[#00E585]/10 text-[#00E585]'
+                          : 'border-[#E8894E]/40 bg-[#E8894E]/10 text-[#E8894E]')
+                      }
+                    >
+                      {paid ? `paid ${day(e.paid_on)}` : 'due'}
+                    </span>
+
+                    <div className="ml-auto flex items-center gap-2">
+                      {!paid && payLink && (
+                        <a
+                          href={payLink}
+                          className="rounded-lg border border-[#00E585]/40 px-3 py-1.5 text-xs font-semibold text-[#00E585] hover:bg-[#00E585]/10"
+                        >
+                          Pay via UPI
+                        </a>
+                      )}
+                      {ledger.can_edit && (
+                        <button
+                          onClick={async () => {
+                            setRentBusy(e.id);
+                            try {
+                              await markRentEntry(id, e.id, paid ? 'due' : 'paid');
+                              await loadLedger();
+                            } catch (err) {
+                              setRentError(err?.response?.data?.message || 'Could not update that month.');
+                            } finally {
+                              setRentBusy('');
+                            }
+                          }}
+                          disabled={rentBusy === e.id}
+                          className="rounded-lg border border-[#24352B] px-3 py-1.5 text-xs text-[#D7E2DA] hover:border-[#00E585]/50 disabled:opacity-50"
+                        >
+                          {rentBusy === e.id ? '…' : paid ? 'Mark due' : 'Mark paid'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

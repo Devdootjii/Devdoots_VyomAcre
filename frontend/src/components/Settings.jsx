@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, KeyRound, User, Mail, Phone, ShieldCheck, Check } from 'lucide-react';
-import { getCurrentUser, changePassword } from '../services/api';
+import { Eye, EyeOff, KeyRound, User, Mail, Phone, ShieldCheck, Check, Wallet } from 'lucide-react';
+import { getCurrentUser, changePassword, setUpiId } from '../services/api';
 
 const FIELD =
   'w-full rounded-xl border border-[#1C2A22] bg-[#0A1410] px-4 py-3 pr-12 text-sm text-[#F4F8F5] outline-none transition-all duration-300 placeholder:text-[#5E6B62] focus:border-[#00E585]/50 focus:shadow-[0_0_0_3px_rgba(0,229,133,0.08)]';
@@ -16,10 +16,18 @@ export default function Settings() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [upi, setUpi] = useState('');
+  const [upiSaving, setUpiSaving] = useState(false);
+  const [upiMsg, setUpiMsg] = useState('');
+  const [upiErr, setUpiErr] = useState('');
 
   useEffect(() => {
     getCurrentUser()
-      .then((res) => setMe(res?.data?.user ?? res?.data ?? res))
+      .then((res) => {
+        const u = res?.data?.user ?? res?.data ?? res;
+        setMe(u);
+        if (u?.upi_id) setUpi(u.upi_id);
+      })
       .catch(() => {
         // fall back to what the browser stored at login
         try {
@@ -107,6 +115,56 @@ export default function Settings() {
             </p>
           </div>
         </div>
+
+        {/* where the rent should land — owners only */}
+        {me?.role === 'owner' && (
+          <div className="mt-6 rounded-2xl border border-[#1C2A22] bg-[#071009]/70 p-6">
+            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E8894E]">
+              <Wallet size={12} />
+              Where the rent should come
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-[#93A096]">
+              Your UPI id. The company pays you directly from their own UPI app — VyomAcre never
+              holds or moves the money.
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <input
+                value={upi}
+                onChange={(e) => {
+                  setUpi(e.target.value);
+                  setUpiErr('');
+                  setUpiMsg('');
+                }}
+                placeholder="name@okhdfcbank"
+                autoComplete="off"
+                className={FIELD + ' flex-1 pr-4'}
+              />
+              <button
+                type="button"
+                disabled={upiSaving || !upi.trim()}
+                onClick={async () => {
+                  setUpiErr('');
+                  setUpiMsg('');
+                  setUpiSaving(true);
+                  try {
+                    await setUpiId(upi.trim());
+                    setUpiMsg('Saved.');
+                  } catch (err) {
+                    setUpiErr(err?.response?.data?.message || 'That does not look like a UPI id.');
+                  } finally {
+                    setUpiSaving(false);
+                  }
+                }}
+                className="rounded-xl border border-[#00E585]/40 px-5 py-3 text-sm font-semibold text-[#00E585] transition-colors hover:bg-[#00E585]/10 disabled:opacity-50"
+              >
+                {upiSaving ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+            {upiMsg && <p className="mt-2 text-xs text-[#4FFFAB]">{upiMsg}</p>}
+            {upiErr && <p className="mt-2 text-xs text-red-300">{upiErr}</p>}
+          </div>
+        )}
 
         {/* change password */}
         <form onSubmit={submit} className="mt-6 rounded-2xl border border-[#1C2A22] bg-[#071009]/70 p-6">

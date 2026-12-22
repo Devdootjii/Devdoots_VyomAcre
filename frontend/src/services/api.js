@@ -222,3 +222,30 @@ export const adminResetUserPassword = async (userId) => {
   const res = await apiClient.post(`/api/admin/users/${userId}/reset-password`);
   return res.data;
 };
+
+// --- Rent ledger (Dec 2026) ---
+// VyomAcre never holds the money: these record what is owed, and the pay
+// link opens the company's own UPI app to pay the owner directly.
+
+export const getRentLedger = async (leaseId) => {
+  const res = await apiClient.get(`/api/lease-requests/${leaseId}/rent`);
+  return res.data;
+};
+
+export const createRentSchedule = async (leaseId) => {
+  const res = await apiClient.post(`/api/lease-requests/${leaseId}/rent/schedule`);
+  return res.data;
+};
+
+export const markRentEntry = async (leaseId, entryId, status, note) => {
+  const res = await apiClient.patch(`/api/lease-requests/${leaseId}/rent/${entryId}`, {
+    status,
+    ...(note ? { note } : {}),
+  });
+  return res.data;
+};
+
+export const setUpiId = async (upiId) => {
+  const res = await apiClient.post('/api/auth/upi-id', { upi_id: upiId });
+  return res.data;
+};

@@ -144,3 +144,17 @@ class ChangePasswordRequest(BaseModel):
 
     current_password: str = Field(..., min_length=1, max_length=128)
     new_password: str = Field(..., min_length=6, max_length=128)
+
+
+class UpiIdRequest(BaseModel):
+    """Payload for POST /api/auth/upi-id — where an owner wants rent sent."""
+
+    upi_id: str = Field(..., min_length=3, max_length=100, examples=["name@okhdfcbank"])
+
+    @field_validator("upi_id")
+    @classmethod
+    def _looks_like_upi(cls, value: str) -> str:
+        value = value.strip()
+        if "@" not in value or " " in value:
+            raise ValueError("That does not look like a UPI id (name@bank).")
+        return value
