@@ -206,6 +206,18 @@ export const getAdminLeases = async (params = {}) => {
   return res.data;
 };
 
+export const adminDeleteRoof = async (roofId) => {
+  const res = await apiClient.delete(`/api/admin/roofs/${roofId}`);
+  return res.data;
+};
+
+export const adminDeleteUser = async (userId, withRoofs = false) => {
+  const res = await apiClient.delete(`/api/admin/users/${userId}`, {
+    params: withRoofs ? { with_roofs: true } : {},
+  });
+  return res.data;
+};
+
 export const adminResetUserPassword = async (userId) => {
   const res = await apiClient.post(`/api/admin/users/${userId}/reset-password`);
   return res.data;

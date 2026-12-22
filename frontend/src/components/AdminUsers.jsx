@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Search, RefreshCw, ShieldCheck, KeyRound, Copy, Check, Users, Building2, Send,
+  Search, RefreshCw, ShieldCheck, KeyRound, Copy, Check, Users, Building2, Send, Trash2,
 } from 'lucide-react';
-import { getAdminUsers, adminResetUserPassword } from '../services/api';
+import { getAdminUsers, adminResetUserPassword, adminDeleteUser } from '../services/api';
 
 const ROLE_STYLE = {
   admin: 'border-[#E8894E]/40 bg-[#E8894E]/10 text-[#E8894E]',
@@ -47,6 +47,28 @@ export default function AdminUsers() {
   useEffect(() => {
     load();
   }, [role]);
+
+  async function deleteAccount(user) {
+    const hasRoofs = user.roofs > 0;
+    const ok = window.confirm(
+      hasRoofs
+        ? `Delete ${user.email} AND their ${user.roofs} listing(s)?\n\nThis cannot be undone.`
+        : `Delete ${user.email} permanently?\n\nThis cannot be undone.`
+    );
+    if (!ok) return;
+
+    setBusyId(user.id + '-del');
+    setError('');
+    try {
+      await adminDeleteUser(user.id, hasRoofs);
+      setUsers((prev) => prev.filter((u) => u.id !== user.id));
+      setTotal((t) => Math.max(0, t - 1));
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Could not delete that account.');
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function resetPassword(user) {
     if (!window.confirm(`Set a temporary password for ${user.email}?`)) return;
@@ -227,14 +249,26 @@ export default function AdminUsers() {
                     </span>
                   </div>
 
-                  <button
-                    onClick={() => resetPassword(u)}
-                    disabled={busyId === u.id}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#24352B] px-3.5 py-2 text-xs font-medium text-[#D7E2DA] transition-colors hover:border-[#E8894E]/50 hover:text-[#E8894E] disabled:opacity-50"
-                  >
-                    <KeyRound size={12} />
-                    {busyId === u.id ? 'Resetting…' : 'Reset password'}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => resetPassword(u)}
+                      disabled={busyId === u.id}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#24352B] px-3.5 py-2 text-xs font-medium text-[#D7E2DA] transition-colors hover:border-[#E8894E]/50 hover:text-[#E8894E] disabled:opacity-50"
+                    >
+                      <KeyRound size={12} />
+                      {busyId === u.id ? 'Resetting…' : 'Reset password'}
+                    </button>
+
+                    <button
+                      onClick={() => deleteAccount(u)}
+                      disabled={busyId === u.id + '-del'}
+                      title="Delete permanently"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#24352B] px-3 py-2 text-xs font-medium text-[#93A096] transition-colors hover:border-red-500/50 hover:text-red-400 disabled:opacity-50"
+                    >
+                      <Trash2 size={12} />
+                      {busyId === u.id + '-del' ? 'Deleting…' : 'Delete'}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

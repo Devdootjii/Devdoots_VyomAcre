@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   RefreshCw, Check, Flag, ShieldCheck, Search, Building2, Users,
-  Layers, Clock, MapPin, Ruler, Phone, Calendar, Crosshair, User, Send, Camera,
+  Layers, Clock, MapPin, Ruler, Phone, Calendar, Crosshair, User, Send, Camera, Trash2,
 } from 'lucide-react';
 import apiClient from '../services/api';
 import MediaGallery from './MediaGallery';
@@ -65,7 +65,7 @@ function StatTile({ icon: Icon, label, value }) {
   );
 }
 
-function RoofCard({ roof, busy, onAct }) {
+function RoofCard({ roof, busy, onAct, onDelete }) {
   const vs = String(roof.verification_status || 'pending_verification');
   const pill = STATUS_STYLES[vs] || STATUS_STYLES.pending_verification;
   const isLeased = String(roof.status || '').toLowerCase() === 'leased';
@@ -191,6 +191,16 @@ function RoofCard({ roof, busy, onAct }) {
             {busy === roof.id + 'reject' ? 'Flagging…' : 'Flag'}
           </button>
         )}
+
+        <button
+          onClick={() => onDelete(roof.id)}
+          disabled={busy === roof.id + 'delete'}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[#24352B] px-4 py-2 text-xs font-semibold text-[#93A096] transition-all duration-300 hover:border-red-500/50 hover:text-red-400 disabled:opacity-50"
+          title="Delete permanently"
+        >
+          <Trash2 size={13} />
+          {busy === roof.id + 'delete' ? 'Deleting…' : 'Delete'}
+        </button>
       </div>
     </motion.article>
   );
@@ -235,6 +245,19 @@ export default function AdminPanel() {
 
   useEffect(() => { loadStats(); }, [loadStats]);
   useEffect(() => { loadRoofs(); }, [loadRoofs]);
+
+  const deleteRoof = async (id) => {
+    if (!window.confirm('Delete this listing permanently, along with its photos and lease requests?')) return;
+    setBusyId(id + 'delete');
+    try {
+      await apiClient.delete(`/api/admin/roofs/${id}`);
+      await Promise.all([loadRoofs(), loadStats()]);
+    } catch {
+      setError('Could not delete that listing.');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const act = async (id, action) => {
     setBusyId(id + action);
@@ -389,7 +412,7 @@ export default function AdminPanel() {
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {visibleRoofs.map((roof) => (
-                <RoofCard key={roof.id} roof={roof} busy={busyId} onAct={act} />
+                <RoofCard key={roof.id} roof={roof} busy={busyId} onAct={act} onDelete={deleteRoof} />
               ))}
             </div>
           )}

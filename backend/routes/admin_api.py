@@ -28,7 +28,7 @@ from auth_dependency import require_admin
 from auth_models import User
 from auth_utils import hash_password
 from database import get_db
-from models import LeaseRequest, RoofListing, RoofStatusEnum, VerificationStatusEnum
+from models import LeaseRequest, RoofListing, RoofMedia, RoofStatusEnum, VerificationStatusEnum
 from schemas import RoofListingOut
 from utils.response_helper import error_response, success_response
 
@@ -280,3 +280,116 @@ def admin_reset_user_password(
         db.rollback()
         logger.exception("Database error while resetting password for %s", user_id)
         return error_response(message="Could not reset that password.", code=500)
+
+
+# ---------------------------------------------------------------------------
+# Delete (Dec 2026)
+#
+# Real data needs a way out: a fake listing, a test account, a duplicate.
+# Both endpoints delete for good, so both are admin-only and both report
+# exactly how many rows went with them.
+# ---------------------------------------------------------------------------
+
+@router.delete("/roofs/{roof_id}")
+def admin_delete_roof(
+    roof_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """
+    Deletes a listing and everything attached to it.
+
+    The rows are removed explicitly rather than relying on cascade, because
+    SQLite does not enforce foreign keys unless told to — and the same code
+    must behave the same way locally and on Postgres.
+    """
+    try:
+        roof = db.query(RoofListing).filter(RoofListing.id == roof_id).first()
+        if roof is None:
+            return error_response(message="Listing not found.", code=404)
+
+        # media goes with the roof through the ORM cascade (delete-orphan);
+        # lease requests are removed explicitly because SQLite will not
+        # enforce the FK for us.
+        media_removed = len(roof.media or [])
+        leases_removed = (
+            db.query(LeaseRequest)
+            .filter(LeaseRequest.roof_id == roof_id)
+            .delete(synchronize_session=False)
+        )
+        db.delete(roof)
+        db.commit()
+
+        logger.info(
+            "admin %s deleted roof %s (%s media, %s lease requests)",
+            current_user.email, roof_id, media_removed, leases_removed,
+        )
+
+        return success_response(
+            message=f"Listing deleted, with {leases_removed} lease request(s) and {media_removed} file(s).",
+            data={"roof_id": str(roof_id), "leases_removed": leases_removed, "media_removed": media_removed},
+            code=200,
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error while deleting roof %s", roof_id)
+        return error_response(message="Could not delete that listing.", code=500)
+
+
+@router.delete("/users/{user_id}")
+def admin_delete_user(
+    user_id: uuid.UUID,
+    with_roofs: bool = Query(
+        default=False,
+        description="Also delete the listings registered to this account's phone number",
+    ),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """
+    Deletes an account.
+
+    Their lease requests survive with the seeker link cleared (the FK is
+    ON DELETE SET NULL) so the deal history does not vanish with the person.
+    Roofs are tied to a phone number rather than a user id, so removing them
+    has to be asked for explicitly — `?with_roofs=true`.
+    """
+    try:
+        user = db.query(User).filter(User.id == user_id).first()
+        if user is None:
+            return error_response(message="Account not found.", code=404)
+
+        if user.email == current_user.email:
+            return error_response(message="You cannot delete your own account.", code=400)
+
+        roofs_removed = 0
+        if with_roofs:
+            roof_ids = [
+                r.id for r in db.query(RoofListing).filter(RoofListing.phone_number == user.phone).all()
+            ]
+            for rid in roof_ids:
+                db.query(LeaseRequest).filter(LeaseRequest.roof_id == rid).delete(synchronize_session=False)
+                db.query(RoofMedia).filter(RoofMedia.roof_id == rid).delete(synchronize_session=False)
+            roofs_removed = (
+                db.query(RoofListing)
+                .filter(RoofListing.phone_number == user.phone)
+                .delete(synchronize_session=False)
+            )
+
+        email = user.email
+        db.delete(user)
+        db.commit()
+
+        logger.info("admin %s deleted account %s (%s roofs)", current_user.email, email, roofs_removed)
+
+        return success_response(
+            message=f"Account deleted{', with their listings' if with_roofs else ''}.",
+            data={"email": email, "roofs_removed": roofs_removed},
+            code=200,
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error while deleting user %s", user_id)
+        return error_response(message="Could not delete that account.", code=500)
