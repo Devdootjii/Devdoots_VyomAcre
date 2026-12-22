@@ -390,7 +390,7 @@ export default function VyomLanding() {
 
           <h1 className="vy-head max-w-3xl text-5xl font-bold leading-[1.04] tracking-tight text-[#F4F8F5] sm:text-6xl lg:text-7xl">
             Your roof is worth money.<br />
-            <span className="text-[#00E585]">Get it verified from orbit.</span>
+            <span className="text-[#00E585]">Get it checked, then get paid.</span>
           </h1>
 
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#A6B1A8]">

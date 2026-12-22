@@ -8,8 +8,10 @@ import logging
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+import ratelimit
 from config import settings
 from database import Base, engine
 from schema_guard import ensure_schema
@@ -19,12 +21,52 @@ from utils.response_helper import error_response, success_response
 logging.basicConfig(level=logging.INFO if not settings.DEBUG else logging.DEBUG)
 logger = logging.getLogger("vyomacre")
 
+# A forgeable token is the worst failure this app can have: anyone could act
+# as an admin and delete the whole database. The default secret is in the
+# repository, so in production it must never be used.
+_DEV_SECRET = "vyomacre-dev-secret-change-in-production"
+if settings.APP_ENV == "production" and settings.JWT_SECRET == _DEV_SECRET:
+    raise RuntimeError(
+        "JWT_SECRET is still the public development default. Set a long random "
+        "value in the environment (Render -> Environment) before running in production."
+    )
+if settings.JWT_SECRET == _DEV_SECRET:
+    logger.warning(
+        "JWT_SECRET is the development default — fine locally, never in production."
+    )
+
 app = FastAPI(
     title=settings.APP_NAME,
     description="Rooftop mapping and leasing platform — backend API.",
     version="1.0.0",
     debug=settings.DEBUG,
 )
+
+
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    """
+    Throttles the endpoints that cost something — password guesses, signups,
+    AI calls. See ratelimit.py for the rules and for the single-instance
+    caveat.
+    """
+    ip = ratelimit.client_ip(request.headers, request.client.host if request.client else "unknown")
+    allowed, retry_after = ratelimit.check(request.url.path, ip)
+
+    if not allowed:
+        logger.warning("rate limit hit: %s from %s", request.url.path, ip)
+        return JSONResponse(
+            status_code=429,
+            content={
+                "status": "error",
+                "code": 429,
+                "message": "Too many attempts. Please wait a minute and try again.",
+                "error_details": {"retry_after_seconds": retry_after},
+            },
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    return await call_next(request)
 
 # ---------------------------------------------------------------------------
 # CORS

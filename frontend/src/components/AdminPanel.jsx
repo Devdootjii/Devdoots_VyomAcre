@@ -359,7 +359,7 @@ export default function AdminPanel() {
               All rooftops, <span className="text-[#00E585]">full detail</span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#93A096]">
-              Every listing with owner, area, GEE estimate, coordinates and status —
+              Every listing with owner, declared and measured area, coordinates and status —
               verify or flag in one click.
             </p>
           </div>
