@@ -347,10 +347,10 @@ export default function VyomLanding() {
     { tag: 'LIVE NOW', title: 'Satellite verification', desc: 'Google Earth Engine roof scans working in production — every new roof is auto-verified on add.' },
     { tag: 'LIVE NOW', title: 'Lease marketplace', desc: 'Owner listings, seeker requests, owner accept/reject flow — all live with role-based access.' },
     { tag: 'LIVE NOW', title: 'AI assistant', desc: 'Gemini-powered chatbot answering leasing questions, with 429 auto-retry and response caching.' },
+    { tag: 'LIVE NOW', title: 'Photos, videos & digital agreements', desc: 'Owners upload photos and short videos of the roof; an accepted lease produces a printable agreement with both parties, rent, duration and signature blocks.' },
+    { tag: 'LIVE NOW', title: 'Account recovery & Google sign-in', desc: 'One-time password reset links, Google sign-in, and a sign-up flow that still collects the phone number every owner needs.' },
     { tag: 'NEXT', title: 'Beyond rooftops — plots & farmland', desc: 'The same satellite engine that measures roofs extends to open plots, farmland and commercial land — every idle space in India, on one map.' },
-    { tag: 'NEXT', title: 'Account recovery & verification', desc: 'Email verification, password reset flows and notification emails for every account.' },
-    { tag: 'NEXT', title: 'Digital agreements', desc: 'Paperless lease signing and downloadable agreement documents.' },
-    { tag: 'NEXT', title: 'Payments & payouts', desc: 'Automated monthly rent payouts to owner accounts.' },
+    { tag: 'NEXT', title: 'Payments & payouts', desc: 'Automated monthly rent payouts to owner accounts, and a paper trail both sides can see.' },
   ];
 
   const faqs = [
@@ -457,14 +457,14 @@ export default function VyomLanding() {
       <section className="border-t border-[#121D17] bg-[#071009] px-6 py-24 sm:px-10 lg:px-16">
         <div className="mx-auto max-w-6xl">
           <Reveal>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00E585]">How it works</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">How it works</div>
             <h2 className="mt-4 max-w-2xl vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
               From rooftop to rent in four steps
             </h2>
           </Reveal>
 
           <div className="relative mt-16">
-            <div className="absolute bottom-6 left-[27px] top-6 hidden w-px bg-gradient-to-b from-[#00E585]/40 via-[#1A2620] to-transparent sm:block" />
+            <div className="absolute bottom-6 left-[27px] top-6 hidden w-px bg-gradient-to-b from-[#E8894E]/50 via-[#00E585]/30 to-transparent sm:block" />
             <div className="space-y-6">
               {steps.map((s, i) => (
                 <Reveal key={s.n} delay={i * 0.06}>
@@ -498,7 +498,7 @@ export default function VyomLanding() {
       <section className="border-t border-[#121D17] px-6 py-24 sm:px-10 lg:px-16">
         <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
           <Reveal>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00E585]">Roof income calculator</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">Roof income calculator</div>
             <h2 className="mt-4 vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
               What could your roof earn?
             </h2>
@@ -573,7 +573,7 @@ export default function VyomLanding() {
       <section className="border-t border-[#121D17] bg-[#071009] py-24">
         <div className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-16">
           <Reveal>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00E585]">Why VyomAcre</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">Why VyomAcre</div>
             <h2 className="mt-4 max-w-2xl vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
               Built like infrastructure, not like a listing site
             </h2>
@@ -643,7 +643,7 @@ export default function VyomLanding() {
       <section className="border-t border-[#121D17] px-6 py-24 sm:px-10 lg:px-16">
         <div className="mx-auto max-w-5xl">
           <Reveal>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00E585]">The difference</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">The difference</div>
             <h2 className="mt-4 vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
               The broker route vs the VyomAcre route
             </h2>
@@ -672,7 +672,7 @@ export default function VyomLanding() {
       <section className="border-t border-[#121D17] bg-[#071009] px-6 py-24 sm:px-10 lg:px-16">
         <div className="mx-auto max-w-6xl">
           <Reveal>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00E585]">Why now</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">Why now</div>
             <h2 className="mt-4 max-w-3xl vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
               India is spending <span className="text-[#00E585]">₹75,021 crore</span> to solve this. The marketplace is missing.
             </h2>
@@ -708,14 +708,14 @@ export default function VyomLanding() {
         <div className="vy-float pointer-events-none absolute right-[6%] top-[16%] h-64 w-64 rounded-full bg-[#00E585]/[0.04] blur-3xl" style={{ animationDelay: '1.3s' }} />
         <div className="relative mx-auto max-w-4xl">
           <Reveal>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00E585]">Where we are</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">Where we are</div>
             <h2 className="mt-4 max-w-2xl vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
               Working software, not a promise
             </h2>
           </Reveal>
 
           <div className="relative mt-16">
-            <div className="absolute bottom-6 left-8 top-6 hidden w-px bg-gradient-to-b from-[#00E585]/40 via-[#1A2620] to-transparent sm:block" />
+            <div className="absolute bottom-6 left-8 top-6 hidden w-px bg-gradient-to-b from-[#E8894E]/50 via-[#00E585]/30 to-transparent sm:block" />
             <div className="pointer-events-none absolute left-[26px] hidden h-3 w-3 rounded-full bg-[#00E585] shadow-[0_0_14px_rgba(0,229,133,0.9)] sm:block" style={{ animation: 'vypulse 4.5s ease-in-out infinite' }} />
 
             <div className="space-y-6">
@@ -724,7 +724,7 @@ export default function VyomLanding() {
                   <div className="vy-float relative sm:pl-20" style={{ animationDelay: (i * 0.75).toFixed(2) + 's' }}>
                     <span className={'absolute left-[26px] top-1/2 hidden h-3 w-3 -translate-y-1/2 items-center justify-center rounded-full sm:flex ' + (r.tag === 'LIVE NOW'
                       ? 'bg-[#00E585] shadow-[0_0_10px_rgba(0,229,133,0.5)]'
-                      : 'border border-[#3A4A40] bg-[#050A08]')}>
+                      : 'border border-[#E8894E]/40 bg-[#050A08]')}>
                       {r.tag === 'LIVE NOW' && (
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00E585] opacity-25" />
                       )}
@@ -735,11 +735,11 @@ export default function VyomLanding() {
                       <div className="flex flex-wrap items-center gap-3">
                         <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] ' + (r.tag === 'LIVE NOW'
                           ? 'bg-[#00E585]/10 text-[#00E585]'
-                          : 'bg-[#141D17] text-[#7E8B82]')}>
+                          : 'bg-[#E8894E]/10 text-[#E8894E]')}>
                           {r.tag}
                         </span>
                         <span className="text-lg font-semibold text-[#EDF3EF]">{r.title}</span>
-                        <span className="ml-auto hidden font-mono text-[10px] tracking-[0.18em] text-[#3A4A40] sm:block">0{i + 1}</span>
+                        <span className="ml-auto hidden font-mono text-[10px] tracking-[0.18em] text-[#E8894E]/40 sm:block">0{i + 1}</span>
                       </div>
                       <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#8A968E]">{r.desc}</p>
                     </div>
@@ -755,7 +755,7 @@ export default function VyomLanding() {
       <section className="border-t border-[#121D17] bg-[#071009] px-6 py-24 sm:px-10 lg:px-16">
         <div className="mx-auto max-w-3xl">
           <Reveal>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00E585]">Questions</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">Questions</div>
             <h2 className="mt-4 vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
               What owners ask us
             </h2>
