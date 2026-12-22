@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, Satellite, ArrowRight, Building2, Map } from 'lucide-react';
-import { signupUser, googleLogin } from '../services/api';
+import { signupUser, googleLogin, completeGoogleSignup } from '../services/api';
 import GoogleButton from './GoogleButton';
 
 /* ============================================================
@@ -105,6 +105,12 @@ export default function SignUp() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  // Set when Google verified an email that has no account yet. Holds the
+  // short-lived token; the phone number is the one thing Google cannot give us.
+  const [googleSignup, setGoogleSignup] = useState(null);
+  const [googlePhone, setGooglePhone] = useState('');
+  const [googleRole, setGoogleRole] = useState('owner');
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -116,7 +122,15 @@ export default function SignUp() {
     try {
       setLoading(true);
       const response = await googleLogin(payload);
-      const user = response?.data?.user || response?.user;
+      const data = response?.data ?? response;
+
+      if (data?.needs_phone) {
+        // Brand-new Google user: finish the sign-up by asking for a phone.
+        setGoogleSignup(data);
+        return;
+      }
+
+      const user = data?.user || response?.user;
       if (user?.role === 'owner') navigate('/owner-dashboard');
       else if (user?.role === 'admin') navigate('/admin');
       else navigate('/seeker-dashboard');
@@ -124,6 +138,30 @@ export default function SignUp() {
       setError(String(err?.response?.data?.message || 'Google sign-in failed. Please try again.'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const finishGoogleSignup = async () => {
+    setError('');
+    if (!/^\d{10}$/.test(googlePhone)) {
+      setError('Please enter a valid 10-digit phone number.');
+      return;
+    }
+    setGoogleBusy(true);
+    try {
+      const response = await completeGoogleSignup({
+        signup_token: googleSignup.signup_token,
+        phone: googlePhone,
+        role: googleRole,
+      });
+      const user = response?.data?.user || response?.user;
+      if (user?.role === 'owner') navigate('/owner-dashboard');
+      else if (user?.role === 'admin') navigate('/admin');
+      else navigate('/seeker-dashboard');
+    } catch (err) {
+      setError(String(err?.response?.data?.message || 'Could not create the account. Please try again.'));
+    } finally {
+      setGoogleBusy(false);
     }
   };
 
@@ -263,7 +301,90 @@ export default function SignUp() {
               </motion.div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Google sign-up: one more step — the phone number */}
+            {googleSignup && (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-[#00E585]/25 bg-[#00E585]/[0.06] px-4 py-3">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-[#00E585]">
+                    Google verified
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-[#F4F8F5]">{googleSignup.email}</p>
+                  {googleSignup.name && (
+                    <p className="text-xs text-[#93A096]">{googleSignup.name}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="googlePhone" className="mb-2 block text-sm font-medium text-[#C9D6CC]">
+                    Phone number
+                  </label>
+                  <input
+                    id="googlePhone"
+                    name="googlePhone"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    maxLength={10}
+                    value={googlePhone}
+                    onChange={(e) => {
+                      setGooglePhone(e.target.value.replace(/\D/g, '').slice(0, 10));
+                      setError('');
+                    }}
+                    placeholder="10-digit mobile number"
+                    className={FIELD}
+                  />
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-[#5E6B62]">
+                    Google does not share a phone number, and owners are identified by theirs.
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-2 block text-sm font-medium text-[#C9D6CC]">I am a</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { value: 'owner', label: 'Property Owner' },
+                      { value: 'seeker', label: 'Rooftop Seeker' },
+                    ].map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setGoogleRole(option.value)}
+                        className={
+                          'rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-300 ' +
+                          (googleRole === option.value
+                            ? 'border-[#00E585]/60 bg-[#00E585]/10 text-[#00E585]'
+                            : 'border-[#1C2A22] bg-[#0A1410] text-[#93A096] hover:text-[#F4F8F5]')
+                        }
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={finishGoogleSignup}
+                  disabled={googleBusy}
+                  className="w-full rounded-xl bg-[#00E585] py-3 text-sm font-semibold text-[#04160C] transition-all duration-300 hover:shadow-[0_0_28px_rgba(0,229,133,0.3)] disabled:opacity-60"
+                >
+                  {googleBusy ? 'Creating account…' : 'Create account'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGoogleSignup(null);
+                    setError('');
+                  }}
+                  className="w-full text-center text-xs text-[#5E6B62] transition-colors hover:text-[#93A096]"
+                >
+                  Use email and password instead
+                </button>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className={'space-y-5' + (googleSignup ? ' hidden' : '')}>
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-[#C9D6CC]">
@@ -387,7 +508,7 @@ export default function SignUp() {
 
             </form>
 
-            <GoogleButton onCredential={handleGoogle} />
+            {!googleSignup && <GoogleButton onCredential={handleGoogle} />}
 
             <p className="mt-6 text-center text-sm text-[#93A096]">
               Already have an account?{' '}

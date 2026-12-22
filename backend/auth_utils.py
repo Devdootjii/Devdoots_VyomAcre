@@ -50,4 +50,24 @@ def decode_access_token(token: str) -> dict:
     return jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
 
 
-__all__ = ["hash_password", "verify_password", "create_access_token", "decode_access_token", "JWTError"]
+def create_google_signup_token(email: str, name: str) -> str:
+    """
+    Issued after Google confirms an email that has no VyomAcre account yet.
+
+    It carries only what Google told us and expires in 15 minutes. It is NOT
+    a login token — auth_dependency rejects anything without a user_id, so it
+    cannot be used to call the API.
+    """
+    expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+    payload = {"purpose": "google_signup", "email": email, "name": name, "exp": expire}
+    return jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+
+
+__all__ = [
+    "hash_password",
+    "verify_password",
+    "create_access_token",
+    "create_google_signup_token",
+    "decode_access_token",
+    "JWTError",
+]

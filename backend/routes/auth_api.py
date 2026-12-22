@@ -19,16 +19,24 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from auth_dependency import get_current_user
-from auth_models import User
+from auth_models import RoleEnum, User
 from auth_schemas import (
     ForgotPasswordRequest,
+    GoogleCompleteRequest,
     GoogleLoginRequest,
     LoginRequest,
     ResetPasswordRequest,
     SignupRequest,
     UserPublic,
 )
-from auth_utils import create_access_token, hash_password, verify_password
+from auth_utils import (
+    JWTError,
+    create_access_token,
+    create_google_signup_token,
+    decode_access_token,
+    hash_password,
+    verify_password,
+)
 from config import settings
 from database import get_db
 import emailer
@@ -225,9 +233,18 @@ def google_login(payload: GoogleLoginRequest, db: Session = Depends(get_db)):
     try:
         user = db.query(User).filter(User.email == email).first()
         if user is None:
-            return error_response(
-                message="No VyomAcre account uses this email. Please sign up first.",
-                code=404,
+            # New person: Google vouched for the email, but VyomAcre needs a
+            # phone number, which Google does not provide. Hand the frontend a
+            # short-lived token so it can ask for one, then finish here.
+            return success_response(
+                message="Add your phone number to finish signing up.",
+                data={
+                    "needs_phone": True,
+                    "signup_token": create_google_signup_token(email, info.get("name") or ""),
+                    "email": email,
+                    "name": info.get("name") or "",
+                },
+                code=200,
             )
 
         token = create_access_token(user_id=str(user.id), role=user.role)
@@ -337,3 +354,69 @@ def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db))
         db.rollback()
         logger.exception("Database error during reset-password")
         return error_response(message="Could not reset the password right now.", code=500)
+
+
+@router.post("/google/complete")
+def google_signup_complete(payload: GoogleCompleteRequest, db: Session = Depends(get_db)):
+    """
+    Creates the account after Google sign-up, using the phone number the user
+    just typed.
+
+    The token proves the email was verified by Google moments ago — without
+    that check, anyone could post any email address here and create an
+    account for it.
+    """
+    if not settings.GOOGLE_CLIENT_ID:
+        return error_response(message="Google sign-in is not configured on this server.", code=503)
+
+    try:
+        claims = decode_access_token(payload.signup_token)
+    except JWTError:
+        return error_response(message="That sign-up expired. Please start again.", code=400)
+
+    if claims.get("purpose") != "google_signup":
+        return error_response(message="That sign-up link is not valid.", code=400)
+
+    email = str(claims.get("email") or "").lower().strip()
+    name = str(claims.get("name") or "").strip() or email.split("@")[0]
+    if not email:
+        return error_response(message="That sign-up link is not valid.", code=400)
+
+    role_value = (payload.role or "").strip().lower()
+    if role_value not in ("owner", "seeker"):
+        return error_response(message="Choose whether you are an owner or a seeker.", code=422)
+
+    try:
+        if db.query(User).filter(User.email == email).first() is not None:
+            return error_response(
+                message="An account with this email already exists. Please log in.", code=409
+            )
+        if db.query(User).filter(User.phone == payload.phone).first() is not None:
+            return error_response(
+                message="This phone number is already registered. Please log in.", code=409
+            )
+
+        # No password was ever chosen: store a random one so the password
+        # login path stays unusable until they set one via "forgot password".
+        user = User(
+            name=name,
+            email=email,
+            phone=payload.phone,
+            password_hash=hash_password(secrets.token_urlsafe(24)),
+            role=RoleEnum(role_value),
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+        token = create_access_token(user_id=str(user.id), role=user.role)
+        return success_response(
+            message="Account created.",
+            data={"token": token, "user": UserPublic.model_validate(user).model_dump()},
+            code=201,
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error during Google sign-up completion")
+        return error_response(message="Could not create the account right now.", code=500)
