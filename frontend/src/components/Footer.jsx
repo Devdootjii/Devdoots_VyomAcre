@@ -243,6 +243,24 @@ export default function Footer() {
           </div>
         </motion.div>
 
+        {/* The wordmark — fully visible, no clipping */}
+        <motion.div
+          initial={{ opacity: 0, y: 44 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.9, ease: 'easeOut' }}
+          className="relative z-10 flex select-none justify-center pb-8 pt-6"
+        >
+          <span className="vy-firemark">
+            <span style={{ color: 'rgba(232,137,78,0.06)', WebkitTextStroke: '1.5px rgba(232,137,78,0.45)' }}>
+              Vyom
+            </span>
+            <span style={{ color: 'rgba(0,229,133,0.06)', WebkitTextStroke: '1.5px rgba(0,229,133,0.45)' }}>
+              Acre
+            </span>
+          </span>
+        </motion.div>
+
       </div>
     </footer>
   );
