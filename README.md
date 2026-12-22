@@ -209,6 +209,8 @@ Base URL: `https://devdoots-vyomacre-y0gr.onrender.com` — interactive docs at 
 | GET | `/api/admin/users` | admin — every account, searchable, with counts |
 | GET | `/api/admin/leases` | admin — every lease request with roof and seeker |
 | POST | `/api/admin/users/{id}/reset-password` | admin — issues a one-time temporary password |
+| DELETE | `/api/admin/roofs/{id}` | admin — deletes a listing with its media and lease requests |
+| DELETE | `/api/admin/users/{id}?with_roofs=true` | admin — deletes an account, optionally its listings |
 | POST | `/api/ai/ask` | public |
 
 ```bash
