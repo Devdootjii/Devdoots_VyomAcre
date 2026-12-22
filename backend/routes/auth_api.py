@@ -22,6 +22,7 @@ from auth_dependency import get_current_user
 from auth_models import RoleEnum, User
 from auth_schemas import (
     ChangePasswordRequest,
+    UpiIdRequest,
     ForgotPasswordRequest,
     GoogleCompleteRequest,
     GoogleLoginRequest,
@@ -456,3 +457,28 @@ def change_password(
         db.rollback()
         logger.exception("Database error while changing password")
         return error_response(message="Could not change the password right now.", code=500)
+
+
+@router.post("/upi-id")
+def set_upi_id(
+    payload: UpiIdRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Stores where this owner wants rent paid.
+
+    Nothing is verified here — a UPI id can only be confirmed by sending to
+    it. It is shown to the company on the lease, and the payment happens in
+    their own UPI app, so a wrong id fails there, not here.
+    """
+    try:
+        current_user.upi_id = payload.upi_id.strip()
+        db.commit()
+        return success_response(
+            message="UPI id saved.", data={"upi_id": current_user.upi_id}, code=200
+        )
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error while saving UPI id")
+        return error_response(message="Could not save that UPI id.", code=500)

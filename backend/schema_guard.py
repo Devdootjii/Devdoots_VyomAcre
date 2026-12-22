@@ -49,6 +49,8 @@ ADDED_COLUMNS = [
     # Password reset (Dec 2026)
     ("users", "reset_token_hash", "VARCHAR(64)"),
     ("users", "reset_expires_at", "TIMESTAMP WITH TIME ZONE"),
+    # Rent collection (Dec 2026)
+    ("users", "upi_id", "VARCHAR(100)"),
 ]
 
 

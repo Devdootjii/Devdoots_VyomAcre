@@ -197,6 +197,8 @@ class AgreementParty(BaseModel):
     name: str
     phone: Optional[str] = None
     email: Optional[str] = None
+    # owners only — used to build the UPI pay link
+    upi_id: Optional[str] = None
 
 
 class AgreementRoof(BaseModel):
@@ -231,6 +233,28 @@ class AgreementOut(BaseModel):
     terms: AgreementTerms
     # True when the caller may edit the terms (the roof's owner)
     can_edit: bool = False
+
+
+# ---------------------------------------------------------------------------
+# Rent ledger — Dec 2026
+# ---------------------------------------------------------------------------
+
+class RentEntryOut(BaseModel):
+    id: uuid.UUID
+    period: str
+    amount: int
+    status: str
+    paid_on: Optional[date] = None
+    note: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
+class RentMarkUpdate(BaseModel):
+    """Payload for PATCH .../rent/{entry_id} — owner marks a month paid or unpaid."""
+
+    status: str = Field(..., examples=["paid", "due"])
+    note: Optional[str] = Field(None, max_length=255)
 
 
 # ---------------------------------------------------------------------------
