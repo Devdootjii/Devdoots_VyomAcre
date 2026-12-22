@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { UploadCloud, Trash2, Film, Image as ImageIcon, AlertCircle } from 'lucide-react';
+import { UploadCloud, Trash2, Film, Image as ImageIcon, AlertCircle, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getMediaConfig, addRoofMedia, deleteRoofMedia } from '../services/api';
 
 /**
@@ -18,11 +18,23 @@ export default function MediaUploader({ roofId, media = [], onChange }) {
   const [uploads, setUploads] = useState([]); // { id, name, pct, type }
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
+  const [preview, setPreview] = useState(null); // index into items
   const inputRef = useRef(null);
 
   useEffect(() => {
     setItems(media || []);
   }, [media]);
+
+  useEffect(() => {
+    if (preview === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setPreview(null);
+      if (e.key === 'ArrowRight') setPreview((i) => (i + 1) % items.length);
+      if (e.key === 'ArrowLeft') setPreview((i) => (i - 1 + items.length) % items.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [preview, items.length]);
 
   useEffect(() => {
     let alive = true;
@@ -244,11 +256,23 @@ export default function MediaUploader({ roofId, media = [], onChange }) {
                 key={m.id}
                 className="group relative aspect-square overflow-hidden rounded-lg border border-[#1C2A22] bg-[#071009]"
               >
-                {isVideo ? (
-                  <video src={m.url} className="h-full w-full object-cover" muted playsInline />
-                ) : (
-                  <img src={m.url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                )}
+                <button
+                  type="button"
+                  onClick={() => setPreview(items.findIndex((x) => x.id === m.id))}
+                  aria-label="View larger"
+                  className="h-full w-full cursor-zoom-in"
+                >
+                  {isVideo ? (
+                    <video src={m.url} className="h-full w-full object-cover" muted playsInline />
+                  ) : (
+                    <img
+                      src={m.url}
+                      alt=""
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  )}
+                </button>
                 <span className="absolute left-1 top-1 rounded bg-black/60 p-1 text-[#F4F8F5]">
                   {isVideo ? <Film size={11} /> : <ImageIcon size={11} />}
                 </span>
@@ -263,6 +287,88 @@ export default function MediaUploader({ roofId, media = [], onChange }) {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Full-screen preview — the owner should see what they uploaded,
+          not just a 90px thumbnail. */}
+      {preview !== null && items[preview] && (
+        <div
+          className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          onClick={() => setPreview(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <button
+            type="button"
+            onClick={() => setPreview(null)}
+            aria-label="Close"
+            className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/40 p-2 text-white/80 transition-colors hover:text-white"
+          >
+            <X size={18} />
+          </button>
+
+          {items.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPreview((i) => (i - 1 + items.length) % items.length);
+                }}
+                aria-label="Previous"
+                className="absolute left-3 rounded-full border border-white/20 bg-black/40 p-2 text-white/80 hover:text-white"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPreview((i) => (i + 1) % items.length);
+                }}
+                aria-label="Next"
+                className="absolute right-3 rounded-full border border-white/20 bg-black/40 p-2 text-white/80 hover:text-white"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </>
+          )}
+
+          <div className="max-h-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+            {String(items[preview].media_type).includes('video') ? (
+              <video
+                src={items[preview].url}
+                controls
+                autoPlay
+                className="max-h-[82vh] w-full rounded-xl"
+              />
+            ) : (
+              <img
+                src={items[preview].url}
+                alt=""
+                className="max-h-[82vh] w-full rounded-xl object-contain"
+              />
+            )}
+
+            <div className="mt-3 flex items-center justify-center gap-4 text-xs text-white/60">
+              <span>
+                {preview + 1} / {items.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = items[preview];
+                  setPreview(null);
+                  remove(target);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-red-400/40 px-3 py-1 text-red-300 transition-colors hover:bg-red-500/10"
+              >
+                <Trash2 size={12} />
+                Remove
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

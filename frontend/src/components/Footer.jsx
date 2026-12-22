@@ -90,7 +90,7 @@ export default function Footer() {
           <div className="max-w-sm">
             <Link to="/" aria-label="VyomAcre home">
               <span className="text-2xl font-bold tracking-tight text-[#F4F8F5]" style={{ fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif" }}>
-                <span className="text-[#FF8A3D]">Vyom</span><span className="text-[#00E585]">Acre</span>
+                <span className="text-[#E8894E]">Vyom</span><span className="text-[#00E585]">Acre</span>
               </span>
             </Link>
 
@@ -243,16 +243,6 @@ export default function Footer() {
           </div>
         </motion.div>
 
-        {/* The wordmark — fully visible, no clipping */}
-        <motion.div
-          initial={{ opacity: 0, y: 44 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.9, ease: 'easeOut' }}
-          className="relative z-10 flex select-none justify-center pb-8 pt-6"
-        >
-          <span className="vy-firemark">VyomAcre</span>
-        </motion.div>
       </div>
     </footer>
   );
