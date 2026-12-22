@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   RefreshCw, Check, Flag, ShieldCheck, Search, Building2, Users,
-  Layers, Clock, MapPin, Ruler, Phone, Calendar, Crosshair, User,
+  Layers, Clock, MapPin, Ruler, Phone, Calendar, Crosshair, User, Send,
 } from 'lucide-react';
 import apiClient from '../services/api';
 
@@ -284,13 +285,29 @@ export default function AdminPanel() {
             </p>
           </div>
 
-          <button
-            onClick={() => { loadRoofs(); loadStats(); }}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#24352B] bg-[#0A1410] px-5 py-3 text-sm font-medium text-[#D7E2DA] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
-          >
-            <RefreshCw size={14} />
-            Refresh
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/admin/users"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#24352B] bg-[#0A1410] px-4 py-3 text-sm font-medium text-[#D7E2DA] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
+            >
+              <Users size={14} />
+              Accounts
+            </Link>
+            <Link
+              to="/admin/leases"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#24352B] bg-[#0A1410] px-4 py-3 text-sm font-medium text-[#D7E2DA] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
+            >
+              <Send size={14} />
+              Leases
+            </Link>
+            <button
+              onClick={() => { loadRoofs(); loadStats(); }}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#24352B] bg-[#0A1410] px-5 py-3 text-sm font-medium text-[#D7E2DA] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
+            >
+              <RefreshCw size={14} />
+              Refresh
+            </button>
+          </div>
         </div>
 
         {/* stats */}

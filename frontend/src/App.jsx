@@ -20,6 +20,8 @@ import About from './components/About';
 import Help from './components/Help';
 import ScrollToTop from './components/ScrollToTop';
 import AdminPanel from './components/AdminPanel';
+import AdminUsers from './components/AdminUsers';
+import AdminLeases from './components/AdminLeases';
 import Agreement from './components/Agreement';
 import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
@@ -124,6 +126,24 @@ const App = () => {
               />
 
               {/* Admin */}
+              <Route
+                path="/admin/users"
+                element={
+                  <ProtectedRoute allowedRole="admin">
+                    <AdminUsers />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/admin/leases"
+                element={
+                  <ProtectedRoute allowedRole="admin">
+                    <AdminLeases />
+                  </ProtectedRoute>
+                }
+              />
+
               <Route
                 path="/admin"
                 element={

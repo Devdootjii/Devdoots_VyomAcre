@@ -205,6 +205,9 @@ Base URL: `https://devdoots-vyomacre-y0gr.onrender.com` — interactive docs at 
 | PATCH | `/api/lease-requests/{id}` | owner — body `{"status": "accepted" \| "rejected"}`, plus optional `monthly_rent`, `lease_months`, `start_date` |
 | GET | `/api/lease-requests/{id}/agreement` | owner of the roof, the seeker who sent it, or admin |
 | GET | `/api/admin/roofs`, `/api/admin/stats` | admin |
+| GET | `/api/admin/users` | admin — every account, searchable, with counts |
+| GET | `/api/admin/leases` | admin — every lease request with roof and seeker |
+| POST | `/api/admin/users/{id}/reset-password` | admin — issues a one-time temporary password |
 | POST | `/api/ai/ask` | public |
 
 ```bash

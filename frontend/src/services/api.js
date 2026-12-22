@@ -185,3 +185,20 @@ export const deleteRoofMedia = async (roofId, mediaId) => {
   const res = await apiClient.delete(`/api/roofs/${roofId}/media/${mediaId}`);
   return res.data;
 };
+
+// --- Admin: accounts and leases (Dec 2026) ---
+
+export const getAdminUsers = async (params = {}) => {
+  const res = await apiClient.get('/api/admin/users', { params });
+  return res.data;
+};
+
+export const getAdminLeases = async (params = {}) => {
+  const res = await apiClient.get('/api/admin/leases', { params });
+  return res.data;
+};
+
+export const adminResetUserPassword = async (userId) => {
+  const res = await apiClient.post(`/api/admin/users/${userId}/reset-password`);
+  return res.data;
+};
