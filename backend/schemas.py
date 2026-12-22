@@ -121,6 +121,8 @@ class RoofListingOut(BaseModel):
     status: RoofStatus
     verification_status: VerificationStatus
     gee_estimated_area_sqft: Optional[float] = None
+    measured_area_sqft: Optional[float] = None
+    verified_by: Optional[str] = None
     verification_message: Optional[str] = None
     created_at: datetime
     media: list[RoofMediaOut] = []
@@ -233,6 +235,18 @@ class AgreementOut(BaseModel):
     terms: AgreementTerms
     # True when the caller may edit the terms (the roof's owner)
     can_edit: bool = False
+
+
+class RoofVerifyRequest(BaseModel):
+    """
+    Payload for PATCH /api/roofs/{id}/verify.
+
+    The admin traces the roof on satellite imagery and types what they
+    measured; that number replaces guesswork from a 10 m/pixel image.
+    """
+
+    measured_area_sqft: Optional[float] = Field(None, gt=0, le=10_000_000)
+    note: Optional[str] = Field(None, max_length=255)
 
 
 # ---------------------------------------------------------------------------

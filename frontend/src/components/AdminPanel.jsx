@@ -65,7 +65,7 @@ function StatTile({ icon: Icon, label, value }) {
   );
 }
 
-function RoofCard({ roof, busy, onAct, onDelete }) {
+function RoofCard({ roof, busy, onAct, onDelete, measured, setMeasured }) {
   const vs = String(roof.verification_status || 'pending_verification');
   const pill = STATUS_STYLES[vs] || STATUS_STYLES.pending_verification;
   const isLeased = String(roof.status || '').toLowerCase() === 'leased';
@@ -126,11 +126,11 @@ function RoofCard({ roof, busy, onAct, onDelete }) {
 
         <div className="flex items-center gap-2 rounded-lg border border-[#182420] bg-[#071009] px-3 py-2">
           <Layers size={12} className="flex-none text-[#93A096]" />
-          <span className="text-[10px] uppercase tracking-wider text-[#93A096]/70">GEE Estimate</span>
+          <span className="text-[10px] uppercase tracking-wider text-[#93A096]/70">Measured</span>
           <span className="ml-auto text-xs font-medium text-[#00E585]/80">
-            {roof.gee_estimated_area_sqft
-              ? roof.gee_estimated_area_sqft.toLocaleString('en-IN') + ' sq ft'
-              : 'Not scanned'}
+            {roof.measured_area_sqft
+              ? roof.measured_area_sqft.toLocaleString('en-IN') + ' sq ft'
+              : 'Not measured'}
           </span>
         </div>
 
@@ -169,11 +169,55 @@ function RoofCard({ roof, busy, onAct, onDelete }) {
         )}
       </div>
 
+      {/* manual verification — trace the roof on satellite, type what you measured */}
+      <div className="mt-4 rounded-xl border border-[#182420] bg-[#071009] px-3 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`https://www.google.com/maps/@${roof.latitude},${roof.longitude},19z/data=!3m1!1e3`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#24352B] px-3 py-1.5 text-[11px] font-medium text-[#D7E2DA] transition-colors hover:border-[#00E585]/50 hover:text-[#00E585]"
+          >
+            <MapPin size={11} />
+            Open on satellite
+          </a>
+
+          <span className="text-[10px] uppercase tracking-wider text-[#93A096]/70">Measured area</span>
+          <input
+            type="number"
+            min="1"
+            value={measured[roof.id] ?? (roof.measured_area_sqft ?? '')}
+            onChange={(e) => setMeasured((prev) => ({ ...prev, [roof.id]: e.target.value }))}
+            placeholder={roof.area_sqft ? String(Math.round(roof.area_sqft)) : 'sq ft'}
+            className="w-28 rounded-lg border border-[#1C2A22] bg-[#0A1410] px-2.5 py-1.5 text-xs text-[#F4F8F5] outline-none focus:border-[#00E585]/50"
+          />
+          <span className="text-[10px] text-[#5E6B62]">sq ft</span>
+        </div>
+
+        {roof.measured_area_sqft ? (
+          <p className="mt-2 text-[11px] text-[#93A096]">
+            Declared {Number(roof.area_sqft).toLocaleString('en-IN')} · measured{' '}
+            <span className="text-[#00E585]">
+              {Number(roof.measured_area_sqft).toLocaleString('en-IN')}
+            </span>{' '}
+            sq ft
+            {roof.verified_by ? ` · checked by ${roof.verified_by}` : ''}
+          </p>
+        ) : (
+          <p className="mt-2 text-[11px] text-[#5E6B62]">
+            No satellite check is run automatically any more — measure it here.
+          </p>
+        )}
+      </div>
+
       {/* actions */}
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {vs !== 'verified' && (
           <button
-            onClick={() => onAct(roof.id, 'verify')}
+            onClick={() => {
+              const value = measured[roof.id];
+              onAct(roof.id, 'verify', value ? { measured_area_sqft: Number(value) } : undefined);
+            }}
             disabled={busy === roof.id + 'verify'}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#00E585] px-4 py-2 text-xs font-semibold text-[#04160C] transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,229,133,0.3)] disabled:opacity-50"
           >
@@ -214,6 +258,7 @@ export default function AdminPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [measured, setMeasured] = useState({}); // roof id -> area typed by the admin
 
   const loadStats = useCallback(async () => {
     try {
@@ -259,10 +304,10 @@ export default function AdminPanel() {
     }
   };
 
-  const act = async (id, action) => {
+  const act = async (id, action, body) => {
     setBusyId(id + action);
     try {
-      await apiClient.patch(`/api/roofs/${id}/${action}`);
+      await apiClient.patch(`/api/roofs/${id}/${action}`, body || undefined);
       await Promise.all([loadRoofs(), loadStats()]);
     } catch {
       setError('Action failed — please try again.');
@@ -412,7 +457,15 @@ export default function AdminPanel() {
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {visibleRoofs.map((roof) => (
-                <RoofCard key={roof.id} roof={roof} busy={busyId} onAct={act} onDelete={deleteRoof} />
+                <RoofCard
+                  key={roof.id}
+                  roof={roof}
+                  busy={busyId}
+                  onAct={act}
+                  onDelete={deleteRoof}
+                  measured={measured}
+                  setMeasured={setMeasured}
+                />
               ))}
             </div>
           )}

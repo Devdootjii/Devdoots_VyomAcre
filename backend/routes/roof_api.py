@@ -18,6 +18,7 @@ from auth_models import User
 from models import MediaTypeEnum, RoofListing, RoofMedia, RoofStatusEnum, VerificationStatusEnum
 from schemas import (
     RoofListingCreate,
+    RoofVerifyRequest,
     RoofListingOut,
     RoofMediaCreate,
     RoofMediaOut,
@@ -81,16 +82,16 @@ def add_roof_listing(
         db.commit()
         db.refresh(new_roof)
 
-        background_tasks.add_task(
-            run_area_verification,
-            new_roof.id,
-            payload.latitude,
-            payload.longitude,
-            payload.area_sqft,  # may be None — verification_service should treat that as "no owner estimate, GEE is authoritative"
-        )
+        # Dec 2026: the Sentinel-2 check is gone. At 10 m/pixel one pixel
+        # covers ~1,000 sq ft, which cannot measure a rooftop. Listings now
+        # wait for an admin to trace the roof on satellite imagery and enter
+        # the measured area (PATCH /{id}/verify).
+        new_roof.verification_message = "Waiting for a manual check on satellite imagery."
+        db.commit()
+        db.refresh(new_roof)
 
         return success_response(
-            message="Roof listing added successfully. Area verification is running in the background.",
+            message="Listing added. We will check it on satellite imagery shortly.",
             data=RoofListingOut.model_validate(new_roof),
             code=200,
         )
@@ -482,15 +483,19 @@ def update_roof_status(
 
 
 @router.patch("/{roof_id}/verify")
-def verify_roof(roof_id: uuid.UUID, current_user: User = Depends(require_admin), db: Session = Depends(get_db)):
+def verify_roof(
+    roof_id: uuid.UUID,
+    payload: Optional[RoofVerifyRequest] = None,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
     """
-    T5 — admin manually sets verification_status = 'verified'.
+    Admin confirms a listing after looking at the roof on satellite imagery.
 
-    Distinct from PATCH /{roof_id}/status above (which sets the business
-    approval status, not the GEE verification result). This is a manual
-    override — for when GEE got it wrong, or a roof is stuck in
-    pending_verification (e.g. a GEE call failed) and an admin has
-    checked it by hand.
+    Since Dec 2026 this is the *only* way a roof gets verified — the old
+    Sentinel-2 estimate was too coarse to measure anything. The admin traces
+    the roof on Google Maps and types the area they measured; that becomes
+    the number the marketplace trusts.
     """
     try:
         roof = db.query(RoofListing).filter(RoofListing.id == roof_id).first()
@@ -501,12 +506,29 @@ def verify_roof(roof_id: uuid.UUID, current_user: User = Depends(require_admin),
                 error_details={"roof_id": str(roof_id)},
             )
 
+        measured = payload.measured_area_sqft if payload else None
+        if measured is not None:
+            roof.measured_area_sqft = measured
+
         roof.verification_status = VerificationStatusEnum.verified
+        roof.verified_by = current_user.email
+
+        if payload and payload.note:
+            roof.verification_message = payload.note
+        elif measured is not None and roof.area_sqft:
+            diff = (measured - roof.area_sqft) / roof.area_sqft * 100
+            roof.verification_message = (
+                f"Checked on satellite imagery: {measured:,.0f} sq ft "
+                f"({diff:+.0f}% vs the {roof.area_sqft:,.0f} sq ft declared)."
+            )
+        else:
+            roof.verification_message = "Checked on satellite imagery."
+
         db.commit()
         db.refresh(roof)
 
         return success_response(
-            message="Roof marked as verified.",
+            message="Roof verified.",
             data=RoofListingOut.model_validate(roof),
             code=200,
         )

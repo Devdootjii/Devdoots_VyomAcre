@@ -89,6 +89,14 @@ class RoofListing(Base):
         server_default=VerificationStatusEnum.pending_verification.value,
     )
     gee_estimated_area_sqft: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+
+    # --- Manual verification (Dec 2026) ---
+    # Satellite (Sentinel-2 at 10 m/pixel) could not measure a roof, so an
+    # admin now traces the roof on Google Maps satellite imagery and enters
+    # the area they measured. This is the number that counts.
+    measured_area_sqft: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    verified_by: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+
     verification_message: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)

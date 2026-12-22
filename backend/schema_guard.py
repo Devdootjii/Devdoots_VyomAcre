@@ -51,6 +51,9 @@ ADDED_COLUMNS = [
     ("users", "reset_expires_at", "TIMESTAMP WITH TIME ZONE"),
     # Rent collection (Dec 2026)
     ("users", "upi_id", "VARCHAR(100)"),
+    # Manual verification (Dec 2026)
+    ("roof_listings", "measured_area_sqft", "DOUBLE PRECISION"),
+    ("roof_listings", "verified_by", "VARCHAR(255)"),
 ]
 
 
