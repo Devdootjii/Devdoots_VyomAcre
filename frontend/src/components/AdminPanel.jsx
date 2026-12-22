@@ -309,8 +309,9 @@ export default function AdminPanel() {
     try {
       await apiClient.patch(`/api/roofs/${id}/${action}`, body || undefined);
       await Promise.all([loadRoofs(), loadStats()]);
-    } catch {
-      setError('Action failed — please try again.');
+    } catch (err) {
+      // the backend explains exactly why (e.g. "needs 2 photos and 1 video")
+      setError(err?.response?.data?.message || 'Action failed — please try again.');
     } finally {
       setBusyId(null);
     }

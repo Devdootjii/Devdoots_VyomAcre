@@ -27,6 +27,18 @@ class Settings(BaseSettings):
     # No default — /api/ai/ask fails clearly if this isn't set, rather than
     # silently trying to call the Gemini API with an empty key.
     GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.0-flash"
+
+    # --- AI assistant provider (Dec 2026) ---
+    # Gemini's free tier rate-limits at 5 requests/minute and keeps retiring
+    # model names, so the assistant now speaks to whichever free provider has
+    # a key. Leave AI_PROVIDER empty to use the first one that is configured,
+    # in this order: groq, openrouter, gemini.
+    AI_PROVIDER: str = ""            # groq | openrouter | gemini | ""
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    OPENROUTER_API_KEY: str = ""
+    OPENROUTER_MODEL: str = "meta-llama/llama-3.3-70b-instruct:free"
 
     # --- Auth (Phase 1 — T1/T2/T3) ---
     # Has a dev fallback (matches the PDF spec exactly) so local dev doesn't
@@ -71,6 +83,12 @@ class Settings(BaseSettings):
     CLOUDINARY_UPLOAD_PRESET: str = ""
     MAX_PHOTOS_PER_ROOF: int = 10
     MAX_VIDEOS_PER_ROOF: int = 2
+
+    # A listing without a photo and a walk-around video is a claim, not a
+    # property. These are enforced before a roof can be verified.
+    MIN_PHOTOS_PER_ROOF: int = 2
+    MIN_VIDEOS_PER_ROOF: int = 1
+    MAX_VIDEO_SECONDS: int = 30
 
     # Base URL used to build the reset link inside the email.
     APP_BASE_URL: str = "https://devdoots-vyom-acre-nine.vercel.app"
