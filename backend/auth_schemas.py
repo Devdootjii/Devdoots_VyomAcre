@@ -116,3 +116,24 @@ class ResetPasswordRequest(BaseModel):
 
     token: str = Field(..., min_length=10, max_length=200)
     new_password: str = Field(..., min_length=6, max_length=128)
+
+
+class GoogleCompleteRequest(BaseModel):
+    """
+    Payload for POST /api/auth/google/complete.
+
+    The second half of Google sign-up: Google gave us a verified email, but
+    VyomAcre needs a phone number on every account (owners are identified by
+    it), so the user supplies it here along with their role.
+    """
+
+    signup_token: str = Field(..., min_length=20)
+    phone: str = Field(..., min_length=10, max_length=10)
+    role: str = Field(..., examples=["owner", "seeker"])
+
+    @field_validator("phone")
+    @classmethod
+    def _ten_digits(cls, value: str) -> str:
+        if not value.isdigit():
+            raise ValueError("Phone number must be 10 digits.")
+        return value
