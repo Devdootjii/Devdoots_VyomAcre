@@ -111,6 +111,22 @@ export default function SignUp() {
     setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
+  const handleGoogle = async (payload) => {
+    setError('');
+    try {
+      setLoading(true);
+      const response = await googleLogin(payload);
+      const user = response?.data?.user || response?.user;
+      if (user?.role === 'owner') navigate('/owner-dashboard');
+      else if (user?.role === 'admin') navigate('/admin');
+      else navigate('/seeker-dashboard');
+    } catch (err) {
+      setError(String(err?.response?.data?.message || 'Google sign-in failed. Please try again.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
