@@ -145,9 +145,9 @@ const values = [
     description: 'India has 637 GW of rooftop solar potential sitting idle over people\u2019s heads. We are building the marketplace that turns that idle concrete into a revenue-generating asset class.',
   },
   {
-    eyebrow: 'SATELLITE-FIRST',
-    title: 'Verification from orbit, not from a site visit.',
-    description: 'Google Earth Engine measures roof area, shading and orientation the moment a roof is listed — replacing the weeks-long manual survey that kills every solar deal today.',
+    eyebrow: 'CHECKED, NOT CLAIMED',
+    title: 'A check on real imagery, not a promise.',
+    description: 'Every listing is traced on high-resolution satellite imagery and checked against the owner\u2019s photos before it goes live — replacing the weeks-long manual survey that kills every solar deal today.',
   },
   {
     eyebrow: 'TRUSTED MARKETPLACE',
@@ -161,8 +161,8 @@ const team = [
     id: '01',
     name: 'Divyansh Kumar',
     role: 'Team Lead \u00b7 Backend \u00b7 Frontend',
-    tags: ['FastAPI', 'PostgreSQL', 'Earth Engine', 'Gemini AI', 'JWT'],
-    detail: 'Leads the project end to end. Built the entire backend \u2014 auth, PostgreSQL database and the lease marketplace \u2014 and shipped both engines: the Google Earth Engine satellite verification pipeline and the Gemini AI assistant. Manages the GitHub repo, branch workflow and PR reviews, and is building the frontend experience too \u2014 the landing page, glass navbar, fire footer and this About page.',
+    tags: ['FastAPI', 'PostgreSQL', 'Satellite imagery', 'Gemini AI', 'JWT'],
+    detail: 'Leads the project end to end. Built the entire backend \u2014 auth, PostgreSQL database and the lease marketplace \u2014 and shipped the verification pipeline and the Gemini AI assistant. Manages the GitHub repo, branch workflow and PR reviews, and is building the frontend experience too \u2014 the landing page, glass navbar, fire footer and this About page.',
   },
   {
     id: '02',
@@ -194,7 +194,7 @@ const team = [
   },
 ];
 
-const techStack = ['React', 'FastAPI', 'PostgreSQL', 'Google Earth Engine', 'Gemini AI', 'Leaflet Maps', 'Tailwind CSS', 'Render', 'Vercel'];
+const techStack = ['React', 'FastAPI', 'PostgreSQL', 'Gemini AI', 'Leaflet Maps', 'Tailwind CSS', 'Render', 'Vercel'];
 
 export default function About() {
   const [hover, setHover] = useState(null);
@@ -225,7 +225,7 @@ export default function About() {
 
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#A6B1A8]">
             Team Devdoots is five builders turning India&rsquo;s idle rooftops into
-            a working satellite-verified marketplace — designed, built and
+            a working, checked marketplace — designed, built and
             deployed end to end.
           </p>
 

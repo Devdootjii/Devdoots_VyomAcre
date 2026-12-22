@@ -313,13 +313,13 @@ export default function VyomLanding() {
 
   const steps = [
     { n: '01', icon: MapPin, title: 'List your roof in 2 minutes', desc: 'Roof type, address and a map pin. No paperwork, no agent, no fees. Your roof goes live instantly.' },
-    { n: '02', icon: Satellite, title: 'Satellite verification from orbit', desc: 'Google Earth Engine measures your roof\u2019s usable area, shading and orientation automatically. No manual site visit. No guesswork. No waiting weeks.' },
+    { n: '02', icon: Satellite, title: 'We check it on satellite imagery', desc: 'A person opens your roof on high-resolution satellite imagery, traces it and records the real usable area. No manual site visit, no guesswork, no waiting weeks.' },
     { n: '03', icon: Radar, title: 'Businesses discover you', desc: 'Solar companies search the live map by city, roof type and size — and send lease requests straight to your inbox.' },
     { n: '04', icon: IndianRupee, title: 'You earn rent for 20+ years', desc: 'Accept a request and your idle roof becomes a monthly income stream. The business installs and maintains its own equipment.' },
   ];
 
   const features = [
-    { icon: Satellite, title: 'Verified from orbit', desc: 'Every listing is scanned by Google Earth Engine — area, shading, roof type. Buyers trust what they see, so deals close faster.' },
+    { icon: Satellite, title: 'Checked before it goes live', desc: 'Every listing is traced on high-resolution satellite imagery and matched against the owner\u2019s photos and declared area. Buyers trust what they see, so deals close faster.' },
     { icon: MapPin, title: 'Live marketplace map', desc: 'Verified rooftops across cities, filterable by city, roof type and area. The whole market on one screen.' },
     { icon: ShieldCheck, title: 'Identity-protected leasing', desc: 'Owners, businesses and admins have separate roles with token-based access. Listings never expose your phone number.' },
     { icon: Zap, title: 'AI assistant built in', desc: 'A Gemini-powered assistant answers leasing questions inside the app — in English and Hindi — around the clock.' },
@@ -335,27 +335,27 @@ export default function VyomLanding() {
   }, [featHover, features.length]);
 
   const comparison = [
-    { label: 'Roof assessment', old: 'Agent site visit, 2–4 weeks', vyom: 'Satellite scan, ~2 minutes' },
+    { label: 'Roof assessment', old: 'Agent site visit, 2–4 weeks', vyom: 'Checked on satellite imagery, same day' },
     { label: 'Cost to owner', old: 'Broker commission', vyom: 'Zero — free forever' },
     { label: 'Who finds you', old: 'Whoever the broker knows', vyom: 'Every business on the map' },
-    { label: 'Trust in listing data', old: 'Verbal claims', vyom: 'Google Earth Engine verified' },
+    { label: 'Trust in listing data', old: 'Verbal claims', vyom: 'Checked on imagery + owner photos' },
     { label: 'Request tracking', old: 'Phone calls and hope', vyom: 'Live status, request to lease' },
     { label: 'Market visibility', old: 'One broker\u2019s contact list', vyom: 'City-wide public map' },
   ];
 
   const roadmap = [
-    { tag: 'LIVE NOW', title: 'Satellite verification', desc: 'Google Earth Engine roof scans working in production — every new roof is auto-verified on add.' },
+    { tag: 'LIVE NOW', title: 'Checked listings', desc: 'Every new roof is traced on high-resolution satellite imagery before it goes live — the area we record is one a person measured, not an algorithm\u2019s guess.' },
     { tag: 'LIVE NOW', title: 'Lease marketplace', desc: 'Owner listings, seeker requests, owner accept/reject flow — all live with role-based access.' },
     { tag: 'LIVE NOW', title: 'AI assistant', desc: 'Gemini-powered chatbot answering leasing questions, with 429 auto-retry and response caching.' },
     { tag: 'LIVE NOW', title: 'Photos, videos & digital agreements', desc: 'Owners upload photos and short videos of the roof; an accepted lease produces a printable agreement with both parties, rent, duration and signature blocks.' },
     { tag: 'LIVE NOW', title: 'Account recovery & Google sign-in', desc: 'One-time password reset links, Google sign-in, and a sign-up flow that still collects the phone number every owner needs.' },
-    { tag: 'NEXT', title: 'Beyond rooftops — plots & farmland', desc: 'The same satellite engine that measures roofs extends to open plots, farmland and commercial land — every idle space in India, on one map.' },
+    { tag: 'NEXT', title: 'Beyond rooftops — plots & farmland', desc: 'Open plots, farmland and commercial land on the same map, with the same check before anything is listed.' },
     { tag: 'NEXT', title: 'Payments & payouts', desc: 'Automated monthly rent payouts to owner accounts, and a paper trail both sides can see.' },
   ];
 
   const faqs = [
     { q: 'How much can my roof earn?', a: 'It depends on size, city and sun exposure. Typical solar rooftop leases in India pay roughly \u20B92\u20134 per sq ft per month — a 1,200 sq ft roof in Lucknow can earn around \u20B936,000 a year. Use the calculator above for an estimate.' },
-    { q: 'What does satellite verification actually check?', a: 'Google Earth Engine imagery is used to estimate usable roof area, shading from nearby structures, and roof type. This replaces the manual site visit that normally delays every solar deal by weeks.' },
+    { q: 'How do you actually check a roof?', a: 'We open the roof on high-resolution satellite imagery, trace its outline and record the usable area. It is compared with the area the owner declared and with the photos they upload. That replaces the manual site visit which normally delays every solar deal by weeks.' },
     { q: 'Is listing really free?', a: 'Yes. Listing, verification and receiving lease requests are free for roof owners. VyomAcre earns from the business side, and only when leases actually close.' },
     { q: 'Do I need to invest in solar panels myself?', a: 'No. The business that leases your roof installs and maintains its own equipment. You provide the roof and receive rent — that is the whole model.' },
     { q: 'Is my data safe?', a: 'Listings show only first names and roof details — never your full identity or phone number. Lease requests are private and visible only to you.' },
@@ -385,7 +385,7 @@ export default function VyomLanding() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00E585] opacity-60" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#00E585]" />
             </span>
-            <span className="text-xs font-medium text-[#93A096]">Live in production — every listing verified by satellite</span>
+            <span className="text-xs font-medium text-[#93A096]">Live in production — every listing checked before it goes live</span>
           </div>
 
           <h1 className="vy-head max-w-3xl text-5xl font-bold leading-[1.04] tracking-tight text-[#F4F8F5] sm:text-6xl lg:text-7xl">
@@ -395,7 +395,7 @@ export default function VyomLanding() {
 
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#A6B1A8]">
             VyomAcre connects India&rsquo;s idle rooftops with solar businesses.
-            List your roof, let Google&rsquo;s satellites verify it, and receive
+            List your roof, let us check it, and receive
             lease requests — without a single site visit.
           </p>
 
@@ -488,7 +488,7 @@ export default function VyomLanding() {
           <Reveal delay={0.15}>
             <div className="mt-8 rounded-2xl border border-[#182420] bg-[#08120C] px-7 py-6 text-[15px] leading-relaxed text-[#8A968E]">
               The step that dies in today&rsquo;s market is step two —{' '}
-              <span className="text-[#00E585]">without satellite verification, every roof needs a manual site visit before anyone will sign anything.</span>
+              <span className="text-[#00E585]">without a listing someone has actually checked, every roof needs a manual site visit before anyone will sign anything.</span>
             </div>
           </Reveal>
         </div>
@@ -795,7 +795,7 @@ export default function VyomLanding() {
             <span className="text-[#00E585]">Put yours to work.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-lg text-lg leading-relaxed text-[#A6B1A8]">
-            Free to list. Verified by satellite. Live on the map in minutes.
+            Free to list. Checked before it goes live. On the map in minutes.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-5">
             <a href="/signup" className="inline-flex items-center justify-center rounded-xl bg-[#00E585] px-9 py-4 text-base font-semibold text-[#04160C] shadow-[0_0_20px_rgba(0,229,133,0.16)]">
@@ -807,7 +807,7 @@ export default function VyomLanding() {
           </div>
           <p className="mt-14 inline-flex items-center gap-2 text-xs text-[#5E6B62]">
             <Globe size={13} className="text-[#00E585]/60" />
-            Built on Google Earth Engine · Powered by Gemini AI · Live in production
+            Powered by Gemini AI · Live in production · Made in Lucknow
           </p>
         </div>
       </section>

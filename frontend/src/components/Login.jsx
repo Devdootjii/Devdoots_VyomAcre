@@ -157,7 +157,7 @@ const Login = () => {
         title="Welcome back to the rooftop economy."
         subtitle="Log in to manage your listings, track verifications and discover opportunities."
         lines={[
-          'Satellite-verified rooftop listings',
+          'Rooftop listings checked before they go live',
           'AI assistant in Hindi and English',
           'Lease requests, inbox and agreements',
         ]}

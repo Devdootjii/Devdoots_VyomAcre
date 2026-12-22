@@ -328,7 +328,7 @@ const MapDashboard = () => {
           }
         >
           <ShieldCheck size={12} />
-          {onlyVerified ? 'Verified Only' : 'Only Satellite Verified'}
+          {onlyVerified ? 'Verified Only' : 'Only Verified'}
         </button>
 
         <button
