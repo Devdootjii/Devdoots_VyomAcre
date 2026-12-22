@@ -291,7 +291,7 @@ const OwnerForm = () => {
           </h1>
           <p className="mt-2 max-w-lg text-sm leading-7 text-[#93A096]">
             Add your rooftop details so businesses can discover your property.
-            Our satellite engine verifies every listing on the map.
+            We check every listing on satellite imagery before it goes live.
           </p>
         </motion.div>
 
@@ -473,6 +473,9 @@ const OwnerForm = () => {
           <div className="mb-7">
             <label htmlFor="area_sqft" className="mb-2 block text-sm font-medium text-[#C9D6CC]">
               Area (sq ft)
+              <span className="ml-2 text-[11px] font-normal text-[#5E6B62]">
+                we check it on satellite
+              </span>
             </label>
             <div className="relative">
               <Maximize
@@ -493,7 +496,8 @@ const OwnerForm = () => {
             </div>
 
             <p className="mt-2 text-xs text-[#00E585]/80">
-              Leave blank — the satellite engine estimates this automatically.
+              Your best estimate is fine — we confirm it on satellite imagery before the listing
+              goes live.
             </p>
           </div>
 
