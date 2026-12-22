@@ -285,6 +285,13 @@ These cost us a day each, so they are written down.
 - **SQLAlchemy is pinned below 2.1.** From 2.1 the `postgresql://` prefix resolves to `psycopg` (v3) instead of `psycopg2`, and the app dies at startup with `ModuleNotFoundError: No module named 'psycopg'`. `database.py` also forces the driver explicitly.
 - **Neon, not a Render free database.** Render's free Postgres expires after 30 days and then refuses connections; the backend crashes on startup because it creates tables at boot. Neon's free tier does not expire.
 - **Render free web services sleep** after 15 minutes. The first request takes about 50 seconds — wake it before a demo.
+- **Photos and videos go straight to Cloudinary.** The browser uploads with an
+  *unsigned* preset, then tells the backend the URL — no file passes through
+  Render, and no API secret is in the bundle. Set `CLOUDINARY_CLOUD_NAME` and
+  `CLOUDINARY_UPLOAD_PRESET` (Cloudinary → Settings → Upload → add an unsigned
+  preset). With them empty the uploader shows a note instead of a broken
+  button. Only URLs from the configured cloud are accepted, so nobody can
+  attach an arbitrary address to their listing.
 - **Google sign-in is opt-in.** Set `GOOGLE_CLIENT_ID` (Render env var) and the
   button appears; leave it empty and the button hides itself. Only existing
   accounts can use it — VyomAcre needs a phone number on every user, which

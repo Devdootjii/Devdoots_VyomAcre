@@ -6,6 +6,7 @@ import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-lea
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { submitRoofDetails } from '../services/api';
+import MediaUploader from './MediaUploader';
 
 /* ============================================================
    VyomAcre — List Your Roof (owner form)
@@ -126,6 +127,7 @@ const OwnerForm = () => {
   const [formData, setFormData] = useState(initialFormData);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [createdRoof, setCreatedRoof] = useState(null);
   const [error, setError] = useState('');
 
   /* map picker: live location detection */
@@ -215,15 +217,19 @@ const OwnerForm = () => {
     try {
       setLoading(true);
 
-      await submitRoofDetails(roofData);
+      const response = await submitRoofDetails(roofData);
+      const saved = response?.data ?? response;
 
       setMessage('Roof listing submitted successfully!');
-
       setFormData(initialFormData);
 
-      setTimeout(() => {
-        navigate('/owner-dashboard');
-      }, 1200);
+      // Stay on the page when we know the new id: photos are what make a
+      // listing believable, and this is the one moment the owner is here.
+      if (saved?.id) {
+        setCreatedRoof(saved);
+      } else {
+        setTimeout(() => navigate('/owner-dashboard'), 1200);
+      }
     } catch (err) {
       console.error('Roof submission failed:', err);
 
@@ -510,6 +516,28 @@ const OwnerForm = () => {
               className="mb-5 rounded-xl border border-[#00E585]/25 bg-[#00E585]/[0.07] px-4 py-3 text-sm text-[#4FFFAB]"
             >
               {message}
+            </motion.div>
+          )}
+
+          {/* Photos for the listing we just created */}
+          {createdRoof && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-5 rounded-xl border border-[#1C2A22] bg-[#071009] p-4"
+            >
+              <MediaUploader
+                roofId={createdRoof.id}
+                media={createdRoof.media || []}
+                onChange={(next) => setCreatedRoof((r) => ({ ...r, media: next }))}
+              />
+              <button
+                type="button"
+                onClick={() => navigate('/owner-dashboard')}
+                className="mt-4 w-full rounded-xl border border-[#00E585]/40 px-4 py-2.5 text-sm font-semibold text-[#00E585] transition-colors hover:bg-[#00E585]/10"
+              >
+                Done — go to my dashboard
+              </button>
             </motion.div>
           )}
 

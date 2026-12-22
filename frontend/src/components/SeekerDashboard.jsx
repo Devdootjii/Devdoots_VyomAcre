@@ -6,6 +6,7 @@ import {
   Phone, User, Clock, MapPin, Inbox, Layers,
 } from 'lucide-react';
 import apiClient, { getFilteredRoofs, getVerifiedRoofs, getSeekerLeaseRequests, createLeaseRequest } from '../services/api';
+import MediaGallery from './MediaGallery';
 
 /* ============================================================
    VyomAcre — Seeker Dashboard (discover + one-click request)
@@ -305,6 +306,12 @@ export default function SeekerDashboard() {
                             Verified
                           </span>
                         </div>
+
+                        {Array.isArray(roof.media) && roof.media.length > 0 && (
+                          <div className="mt-4">
+                            <MediaGallery media={roof.media} compact />
+                          </div>
+                        )}
 
                         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#93A096]">
                           <span className="inline-flex items-center gap-1.5">

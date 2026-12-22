@@ -93,6 +93,23 @@ class RoofListingCreate(BaseModel):
         return value
 
 
+class RoofMediaOut(BaseModel):
+    id: uuid.UUID
+    url: str
+    media_type: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class RoofMediaCreate(BaseModel):
+    """Payload for POST /api/roofs/{roof_id}/media — sent after Cloudinary accepts the file."""
+
+    url: str = Field(..., min_length=12, max_length=500)
+    media_type: str = Field(..., examples=["photo", "video"])
+    public_id: Optional[str] = Field(None, max_length=255)
+
+
 class RoofListingOut(BaseModel):
     id: uuid.UUID
     owner_name: str
@@ -106,6 +123,7 @@ class RoofListingOut(BaseModel):
     gee_estimated_area_sqft: Optional[float] = None
     verification_message: Optional[str] = None
     created_at: datetime
+    media: list[RoofMediaOut] = []
 
     model_config = {"from_attributes": True}
 

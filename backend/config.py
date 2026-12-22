@@ -63,6 +63,15 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM_NAME: str = "VyomAcre"
 
+    # --- Roof photo / video uploads (optional) ---
+    # Files go straight from the browser to Cloudinary (an "unsigned" upload
+    # preset), so no API secret ever touches this server. Empty values simply
+    # disable the uploader — the rest of the app keeps working.
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_UPLOAD_PRESET: str = ""
+    MAX_PHOTOS_PER_ROOF: int = 10
+    MAX_VIDEOS_PER_ROOF: int = 2
+
     # Base URL used to build the reset link inside the email.
     APP_BASE_URL: str = "https://devdoots-vyom-acre-nine.vercel.app"
     PASSWORD_RESET_MINUTES: int = 30

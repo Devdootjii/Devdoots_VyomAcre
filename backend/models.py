@@ -13,7 +13,7 @@ from typing import Optional
 
 from sqlalchemy import Date, Float, ForeignKey, Index, Integer, String, func
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
@@ -94,6 +94,12 @@ class RoofListing(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    # Photos and videos of the rooftop (Dec 2026). selectin so listing a map
+    # full of roofs does not fire one query per roof.
+    media: Mapped[list["RoofMedia"]] = relationship(
+        back_populates="roof", cascade="all, delete-orphan", lazy="selectin"
     )
 
     __table_args__ = (
@@ -225,3 +231,48 @@ class LeaseRequest(Base):
 
     def __repr__(self) -> str:
         return f"<LeaseRequest id={self.id} roof_id={self.roof_id} status={self.status}>"
+
+
+class MediaTypeEnum(str, enum.Enum):
+    photo = "photo"
+    video = "video"
+
+
+class RoofMedia(Base):
+    """
+    One photo or video attached to a roof listing (Dec 2026).
+
+    The file itself is NOT stored here — Cloudinary holds it and we keep the
+    URL. Render's disk is wiped on every deploy, so keeping bytes on the
+    server was never an option.
+
+    `public_id` is Cloudinary's handle for the file; it is what a future
+    "delete from Cloudinary too" step would need, so it is stored even though
+    nothing reads it yet.
+    """
+
+    __tablename__ = "roof_media"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True
+    )
+    roof_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("roof_listings.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    media_type: Mapped[MediaTypeEnum] = mapped_column(
+        String(10),
+        nullable=False,
+        default=MediaTypeEnum.photo,
+        server_default=MediaTypeEnum.photo.value,
+    )
+    url: Mapped[str] = mapped_column(String(500), nullable=False)
+    public_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
+
+    roof: Mapped["RoofListing"] = relationship(back_populates="media")
+
+    def __repr__(self) -> str:
+        return f"<RoofMedia {self.media_type} roof={self.roof_id}>"
