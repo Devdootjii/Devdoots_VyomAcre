@@ -318,7 +318,7 @@ export default function OwnerStatusDashboard() {
                   <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border border-[#182420] bg-[#071009] px-4 py-3.5">
                     <Stage icon={Clock} label="Submitted" state="done" />
                     <span aria-hidden="true" className="hidden h-px w-8 bg-[#1C2A22] sm:block" />
-                    <Stage icon={Satellite} label="Satellite verified" state={v === 'verified' ? 'done' : v === 'flagged' ? 'todo' : 'current'} />
+                    <Stage icon={Satellite} label="Checked" state={v === 'verified' ? 'done' : v === 'flagged' ? 'todo' : 'current'} />
                     <span aria-hidden="true" className="hidden h-px w-8 bg-[#1C2A22] sm:block" />
                     <Stage icon={Home} label="Leased" state={listing.leased ? 'done' : v === 'verified' ? 'current' : 'todo'} />
                   </div>
