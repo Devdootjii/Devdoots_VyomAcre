@@ -15,6 +15,10 @@
 
 </div>
 
+<div align="center">
+  <img src="assets/hero-banner.png" alt="VyomAcre — rooftop leasing for India" width="100%">
+</div>
+
 VyomAcre connects India's idle rooftops with the businesses that need them. An owner lists a
 roof, we check it on satellite imagery, and solar developers send lease requests straight to the
 owner's inbox — no broker, no site visit, no phone tag.
@@ -23,6 +27,18 @@ The whole loop runs in production today:
 
 **signup → list a roof → upload photos + video → admin checks it → business requests → owner
 accepts → contact unlocks → printable agreement → rent ledger, paid directly over UPI.**
+
+---
+
+## Watch it work
+
+<div align="center">
+  <img src="assets/demo.gif" alt="VyomAcre demo — landing page, income calculator, satellite map, owner dashboard and inbox" width="100%">
+</div>
+
+<sub>20 seconds, recorded from the running app: landing → how it works → roof income calculator
+→ live satellite map → owner dashboard → owner inbox. Full-quality MP4:
+**[assets/demo.mp4](assets/demo.mp4)**.</sub>
 
 ---
 
@@ -65,6 +81,10 @@ anything.
 
 ## How it works
 
+<div align="center">
+  <img src="assets/how-it-works.png" alt="How VyomAcre works: list, check, discover, accept" width="100%">
+</div>
+
 **1 · Owner lists the roof.** Pin drop on the map, roof type, area, photos and a short video.
 Two minutes, no paperwork.
 
@@ -106,28 +126,99 @@ Auth is JWT-based (bcrypt hashing, python-jose tokens) with role gates enforced 
 every route. Log in with email and password; Google sign-in is available for existing accounts,
 and a new Google user finishes sign-up by adding the phone number every account needs.
 
+### Signing in
+
+<div align="center">
+  <img src="assets/login.png" alt="VyomAcre login screen" width="100%">
+</div>
+
+One form for all three roles. The backend returns a JWT carrying the role, and the frontend
+routes straight to the right dashboard: owner, business or admin. "Forgot password?" sends a
+one-time reset link by email; the account settings page changes the password from inside the
+app.
+
 ---
 
 ## Inside the product
 
-**Landing page** — hero, roof income calculator, the live map, a comparison table, a roadmap
-section, FAQ and an assistant widget that answers in Hindi and English.
+### The live marketplace map
 
-**Owner** — `List Your Roof` (map pin, or "detect my location") → upload photos and a video →
-dashboard with each listing's verification and lease status → inbox of lease requests →
-agreement → rent ledger.
+<div align="center">
+  <img src="assets/marketplace-map.png" alt="VyomAcre live map with satellite imagery and rooftop pins" width="100%">
+</div>
 
-**Business** — a map of verified, available rooftops with photos, one-click lease requests, and
-a list of everything they have asked for.
+Every verified rooftop is a pin on Esri satellite imagery. Filter by roof type, minimum area and
+verified-only, or flip to the dark base map for a street-level view. The right rail lists live
+properties as you pan.
 
-**Admin** — `/admin` rooftops (declared vs measured area, media, verify/flag/delete),
-`/admin/users` (every account, counts, reset password, delete), `/admin/leases` (every request
-with the roof and the person behind it).
+<details>
+<summary><b>Dark base map</b></summary>
 
-**Settings** — your details, change password, and the UPI id the rent should go to.
+<div align="center">
+  <img src="assets/marketplace-map-dark.png" alt="VyomAcre map, dark base layer" width="100%">
+</div>
 
-**Assistant** — a chat widget on the landing page. It answers from a system prompt that knows
-the product; it is not connected to the database and does not see anyone's listings.
+</details>
+
+### What could your roof earn?
+
+<div align="center">
+  <img src="assets/roof-calculator.png" alt="Roof income calculator" width="100%">
+</div>
+
+A city-aware slider that turns square feet into rupees — roughly ₹2.5/sq ft/month, city-adjusted,
+with a monthly figure beside the yearly one. It answers the only question an owner has before
+signing up.
+
+### Owner dashboard, inbox and the deal
+
+<div align="center">
+  <img src="assets/owner-dashboard.png" alt="Owner dashboard with verification and lease status" width="100%">
+  <br><br>
+  <img src="assets/owner-inbox.png" alt="Owner inbox with lease requests" width="100%">
+</div>
+
+Each listing carries its own state — **submitted → checked → leased** — and refreshes on its own.
+Lease requests land in the inbox with the business name, roof type and area; accepting one
+unlocks contact, moves the roof to leased and opens the agreement, with the rent ledger under it.
+
+### The business side
+
+<div align="center">
+  <img src="assets/seeker-marketplace.png" alt="Seeker marketplace with verified rooftops" width="100%">
+</div>
+
+A solar developer sees only verified, available rooftops — with the owner's photos and video —
+sends a request in one click, and tracks every proposal from the same screen.
+
+### Admin mission control
+
+<div align="center">
+  <img src="assets/admin-panel.png" alt="Admin panel listing every roof with declared and measured area" width="100%">
+</div>
+
+Every roof in one grid: owner, phone, type, declared area, measured area, coordinates, date and
+status — plus **Open on satellite**, the box for the area you measured, and verify / flag /
+delete. `/admin/users` lists every account with reset-password and delete; `/admin/leases` lists
+every request with the roof and the person behind it.
+
+### Listing, media and the assistant
+
+<div align="center">
+  <img src="assets/list-roof.png" alt="List your roof form with map pin picker" width="100%">
+  <br><br>
+  <img src="assets/ai-assistant.png" alt="Vyom Assistant chat" width="100%">
+</div>
+
+The owner form takes a roof type, address and a pin dropped on the map (or "detect my location"),
+then photos and a short video — uploaded straight to Cloudinary with progress, previews and a
+remove button. The assistant answers leasing questions in Hindi and English around the clock,
+with quick-start chips for the three questions everyone asks first.
+
+### Settings
+
+Your name, email, phone and role; **change password** (needs the current one); and for owners the
+**UPI id the rent should go to**.
 
 ---
 
@@ -371,6 +462,6 @@ integration), Harsh (routing and frontend), Khushi (data and seeding).
 
 Built for **Build with AI: Code for Communities**.
 
-<sub>The screenshots in <code>assets/</code> were captured from an earlier build and still show
-the removed Earth Engine claim; they are kept for history and will be replaced with a fresh
-capture.</sub>
+<sub>Screenshots were captured from the running app. Some were taken before the December 2026
+changes, so a few still show the old "satellite verification" wording — the screens are the same,
+the labels in the product have since been corrected.</sub>
