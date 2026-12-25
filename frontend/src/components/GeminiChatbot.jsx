@@ -56,7 +56,7 @@ function RobotFace({ size = 30, body = '#04160C', accent = '#00E585', thinking =
 const SUGGESTIONS = [
   'Roof list kaise karu?',
   'Kitni kamai ho sakti hai?',
-  'Satellite verification kya hai?',
+  'Verification kaise hota hai?',
 ];
 
 export default function GeminiChatbot() {
@@ -168,7 +168,7 @@ export default function GeminiChatbot() {
                 <div className="text-sm font-semibold text-[#F4F8F5]">Vyom Assistant</div>
                 <div className="flex items-center gap-1.5 text-[11px] text-[#00E585]">
                   <span className={'h-1.5 w-1.5 rounded-full bg-[#00E585] ' + (isLoading ? 'animate-pulse' : '')} />
-                  {isLoading ? 'Soch raha hoon…' : 'Online · Gemini AI'}
+                  {isLoading ? 'Soch raha hoon…' : 'Online · Vyom Assistant'}
                 </div>
               </div>
               <button

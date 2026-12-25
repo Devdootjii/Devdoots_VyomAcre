@@ -264,7 +264,7 @@ export default function SeekerDashboard() {
                 </span>
               </div>
               <p className="mt-1.5 text-sm text-[#93A096]">
-                Satellite-verified and listed — one click sends your lease request to the owner.
+                Checked and listed — one click sends your lease request to the owner.
               </p>
 
               {availableRoofs.length === 0 ? (

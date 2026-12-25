@@ -36,8 +36,9 @@ accepts → contact unlocks → printable agreement → rent ledger, paid direct
   <img src="assets/demo.gif" alt="VyomAcre demo — landing page, income calculator, satellite map, owner dashboard and inbox" width="100%">
 </div>
 
-<sub>20 seconds, recorded from the running app: landing → how it works → roof income calculator
-→ live satellite map → owner dashboard → owner inbox. Full-quality MP4:
+<sub>Twelve screens from the running app, about 17 seconds: landing → how it works → roof income
+calculator → satellite map → rooftop marketplace → owner dashboard → owner inbox → admin →
+agreement → settings → assistant → login. Full-quality MP4:
 **[assets/demo.mp4](assets/demo.mp4)**.</sub>
 
 ---
@@ -132,6 +133,10 @@ and a new Google user finishes sign-up by adding the phone number every account 
   <img src="assets/login.png" alt="VyomAcre login screen" width="100%">
 </div>
 
+<div align="center">
+  <img src="assets/signup.png" alt="VyomAcre sign-up screen" width="100%">
+</div>
+
 One form for all three roles. The backend returns a JWT carrying the role, and the frontend
 routes straight to the right dashboard: owner, business or admin. "Forgot password?" sends a
 one-time reset link by email; the account settings page changes the password from inside the
@@ -182,6 +187,14 @@ Each listing carries its own state — **submitted → checked → leased** — 
 Lease requests land in the inbox with the business name, roof type and area; accepting one
 unlocks contact, moves the roof to leased and opens the agreement, with the rent ledger under it.
 
+<div align="center">
+  <img src="assets/agreement.png" alt="Printable lease agreement with the rent ledger below it" width="100%">
+</div>
+
+The agreement is a printable document — parties, the roof and its measured area, the rent and
+duration, six clauses and a signature block. Under it sits the rent ledger: one row per month,
+paid or due, with a **Pay via UPI** link that opens the payer's own UPI app.
+
 ### The business side
 
 <div align="center">
@@ -199,8 +212,16 @@ sends a request in one click, and tracks every proposal from the same screen.
 
 Every roof in one grid: owner, phone, type, declared area, measured area, coordinates, date and
 status — plus **Open on satellite**, the box for the area you measured, and verify / flag /
-delete. `/admin/users` lists every account with reset-password and delete; `/admin/leases` lists
-every request with the roof and the person behind it.
+delete.
+
+<div align="center">
+  <img src="assets/admin-users.png" alt="Admin users page: every account with counts, reset password and delete" width="100%">
+  <br><br>
+  <img src="assets/admin-leases.png" alt="Admin leases page: every lease request with roof and seeker" width="100%">
+</div>
+
+`/admin/users` lists every account with its counts, a reset-password button and a delete button;
+`/admin/leases` lists every request with the roof and the person behind it.
 
 ### Listing, media and the assistant
 
@@ -216,6 +237,10 @@ remove button. The assistant answers leasing questions in Hindi and English arou
 with quick-start chips for the three questions everyone asks first.
 
 ### Settings
+
+<div align="center">
+  <img src="assets/settings.png" alt="Account settings: change password and the owner's UPI id" width="100%">
+</div>
 
 Your name, email, phone and role; **change password** (needs the current one); and for owners the
 **UPI id the rent should go to**.
@@ -462,6 +487,5 @@ integration), Harsh (routing and frontend), Khushi (data and seeding).
 
 Built for **Build with AI: Code for Communities**.
 
-<sub>Screenshots were captured from the running app. Some were taken before the December 2026
-changes, so a few still show the old "satellite verification" wording — the screens are the same,
-the labels in the product have since been corrected.</sub>
+<sub>Screenshots were captured from the app running against a seeded demo database — real
+components, real API responses. The demo GIF and MP4 are built from the same frames.</sub>
