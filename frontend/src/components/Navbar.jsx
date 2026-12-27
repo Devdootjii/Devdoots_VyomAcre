@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, User, LogOut } from 'lucide-react';
+import { useUI } from '../context/UIContext';
+import { Menu, X, User, LogOut, MessageCircle } from 'lucide-react';
 
 /* ============================================================
    VyomAcre — Navbar (glass edition)
@@ -13,6 +14,7 @@ import { Menu, X, User, LogOut } from 'lucide-react';
 const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { openChatbot } = useUI();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -127,7 +129,7 @@ const Navbar = () => {
             (isOpen ? 'rounded-[26px] ' : 'rounded-full ') +
             (scrolled
               ? // scrolled: the glass bar pops out and stays
-                'border-[#1C2A22]/80 bg-[#08120C] shadow-[0_18px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
+                'border-[#1C2A22]/60 bg-[#0A1410]/40 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]'
               : // top of the page: invisible container, only the contents show
                 'border-transparent bg-transparent shadow-none backdrop-blur-0')
           }
@@ -220,6 +222,19 @@ const Navbar = () => {
                 </div>
               )}
             </div>
+
+            {/* Phone: the chat launcher lives here, not floating over the text */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                openChatbot();
+              }}
+              aria-label="Chat with Vyom AI assistant"
+              className="mr-1 flex h-11 w-11 items-center justify-center rounded-full text-[#D7E2DA] transition-colors hover:text-[#F4F8F5] md:hidden"
+            >
+              <MessageCircle size={22} />
+            </button>
 
             {/* Mobile toggle */}
             <button

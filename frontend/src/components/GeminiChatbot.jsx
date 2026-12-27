@@ -124,7 +124,9 @@ export default function GeminiChatbot() {
   };
 
   return (
-    <div className="no-print fixed bottom-4 right-4 z-[9999] flex flex-col items-end sm:bottom-6 sm:right-6">
+    <>
+      {/* ===== Panel + backdrop — on phones it opens from the navbar icon ===== */}
+      <div className="no-print fixed inset-x-4 bottom-24 z-[9999] flex justify-end sm:inset-x-auto sm:right-6">
 
       {/* Backdrop — panel ke bahar kahin bhi click karo, chat band */}
       {isChatbotOpen && (
@@ -252,14 +254,17 @@ export default function GeminiChatbot() {
         )}
       </AnimatePresence>
 
-      {/* ===== Launcher — har page pe ===== */}
+      </div>
+
+      {/* ===== Launcher — md and up; on phones the navbar holds the trigger ===== */}
+      <div className="no-print fixed bottom-6 right-6 z-[9999] hidden md:flex">
       <motion.button
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.5 }}
         onClick={isChatbotOpen ? closeChatbot : openChatbot}
         aria-label="Chat with Vyom AI assistant"
-        className="relative z-[9999] flex h-12 w-12 items-center justify-center rounded-full border border-[#00E585]/50 bg-[#0A1410] text-[#00E585] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-all hover:scale-105 hover:border-[#00E585] hover:bg-[#00E585]/10 sm:h-14 sm:w-14"
+        className="relative z-[9999] flex h-14 w-14 items-center justify-center rounded-full border border-[#00E585]/50 bg-[#0A1410] text-[#00E585] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-all hover:scale-105 hover:border-[#00E585] hover:bg-[#00E585]/10"
       >
         <AnimatePresence mode="wait" initial={false}>
           {isChatbotOpen ? (
@@ -292,6 +297,7 @@ export default function GeminiChatbot() {
           </span>
         )}
       </motion.button>
-    </div>
+      </div>
+    </>
   );
 }
