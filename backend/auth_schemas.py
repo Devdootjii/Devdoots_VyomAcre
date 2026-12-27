@@ -36,6 +36,8 @@ class SignupRequest(BaseModel):
     phone: str = Field(..., min_length=10, max_length=15, examples=["9876543210"])
     password: str = Field(..., min_length=6, max_length=128, examples=["secret123"])
     role: SignupRole = Field(default=SignupRole.seeker, examples=["owner"])
+    # DPDP Act 2023: no account without the user ticking the consent box.
+    consent: bool = Field(default=False, examples=[True])
 
     @field_validator("email")
     @classmethod
@@ -129,6 +131,8 @@ class GoogleCompleteRequest(BaseModel):
 
     signup_token: str = Field(..., min_length=20)
     phone: str = Field(..., min_length=10, max_length=10)
+    # DPDP Act 2023: no account without the user ticking the consent box.
+    consent: bool = Field(default=False, examples=[True])
     role: str = Field(..., examples=["owner", "seeker"])
 
     @field_validator("phone")

@@ -48,6 +48,7 @@ const platformLinks = [
 const companyLinks = [
   { label: 'About Us', path: '/about' },
   { label: 'Help Center', path: '/help' },
+  { label: 'Privacy Policy', path: '/privacy' },
 ];
 
 export default function Footer() {

@@ -18,6 +18,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import SeekerDashboard from './components/SeekerDashboard';
 import About from './components/About';
 import Help from './components/Help';
+import Privacy from './components/Privacy';
 import ScrollToTop from './components/ScrollToTop';
 import AdminPanel from './components/AdminPanel';
 import AdminUsers from './components/AdminUsers';
@@ -176,6 +177,7 @@ const App = () => {
               {/* Other Pages — real components wired */}
               <Route path="/about" element={<About />} />
               <Route path="/help" element={<Help />} />
+              <Route path="/privacy" element={<Privacy />} />
 
               <Route
                 path="/legacy"

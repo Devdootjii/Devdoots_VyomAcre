@@ -48,6 +48,10 @@ logger = logging.getLogger("vyomacre.auth_api")
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
+# Version of the privacy notice the consent checkbox refers to.
+# Bump it when the notice changes, so old consents can be told apart.
+CONSENT_VERSION = "2026-12-27"
+
 
 @router.post("/signup", status_code=201)
 def signup(payload: SignupRequest, db: Session = Depends(get_db)):
@@ -56,6 +60,14 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)):
     Returns a token immediately so the frontend can auto-login right after
     signup, without a separate login call.
     """
+    # DPDP Act 2023: consent before the data is stored, not after.
+    if not payload.consent:
+        return error_response(
+            message="Please tick the consent box — we need your permission to store your details.",
+            code=422,
+            error_details={"field": "consent"},
+        )
+
     try:
         existing = (
             db.query(User)
@@ -76,6 +88,8 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)):
             phone=payload.phone,
             password_hash=hash_password(payload.password),
             role=payload.role.value,
+            consent_at=datetime.now(timezone.utc),
+            consent_version=CONSENT_VERSION,
         )
         db.add(user)
         db.commit()
@@ -388,6 +402,14 @@ def google_signup_complete(payload: GoogleCompleteRequest, db: Session = Depends
     if role_value not in ("owner", "seeker"):
         return error_response(message="Choose whether you are an owner or a seeker.", code=422)
 
+    # DPDP Act 2023: consent before the account (and its data) exists.
+    if not payload.consent:
+        return error_response(
+            message="Please tick the consent box — we need your permission to store your details.",
+            code=422,
+            error_details={"field": "consent"},
+        )
+
     try:
         if db.query(User).filter(User.email == email).first() is not None:
             return error_response(
@@ -406,6 +428,8 @@ def google_signup_complete(payload: GoogleCompleteRequest, db: Session = Depends
             phone=payload.phone,
             password_hash=hash_password(secrets.token_urlsafe(24)),
             role=RoleEnum(role_value),
+            consent_at=datetime.now(timezone.utc),
+            consent_version=CONSENT_VERSION,
         )
         db.add(user)
         db.commit()
