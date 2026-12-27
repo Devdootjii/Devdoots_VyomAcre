@@ -1,3 +1,3 @@
-earthengine-api>=0.1.400
-
-python-dotenv>=1.0.1
+# Earth Engine was removed from the backend in December 2026.
+# Nothing to install: the app no longer imports earthengine-api, and pulling
+# it in upgrades protobuf to 7.x, which breaks google-generativeai.
