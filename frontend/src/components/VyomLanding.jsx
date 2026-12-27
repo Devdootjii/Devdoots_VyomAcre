@@ -281,7 +281,11 @@ function Counter({ to, suffix = '', prefix = '', duration = 1.4 }) {
     requestAnimationFrame(step);
   }, [inView, to, duration]);
 
-  return <span ref={ref} style={{ fontVariantNumeric: 'tabular-nums' }}>{prefix}{val.toLocaleString('en-IN')}{suffix}</span>;
+  return (
+    <span ref={ref} className="whitespace-nowrap" style={{ fontVariantNumeric: 'tabular-nums' }}>
+      {prefix}{val.toLocaleString('en-IN')}{suffix}
+    </span>
+  );
 }
 
 /* ---------- Main component ---------- */
@@ -311,7 +315,9 @@ export default function VyomLanding() {
   const monthly = Math.round(roofSize * 2.5 * cities[city]);
   const yearly = monthly * 12;
 
-  const marqueeCities = ['New Delhi', 'Mumbai', 'Lucknow', 'Bengaluru', 'Jaipur', 'Kolkata', 'Hyderabad', 'Chennai', 'Pune', 'Kanpur', 'Indore', 'Bhopal'];
+  // The cities we actually have on the map. The stat band below reads the
+  // same list, so the ticker can never claim more than the map does.
+  const liveCities = ['Lucknow', 'New Delhi', 'Mumbai'];
 
   const steps = [
     { n: '01', icon: MapPin, title: 'List your roof in 2 minutes', desc: 'Roof type, address and a map pin. No paperwork, no agent, no fees. Your roof goes live instantly.' },
@@ -436,7 +442,7 @@ export default function VyomLanding() {
       <section className="border-y border-[#121D17] bg-[#071009] py-5">
         <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
           <div className="flex w-max gap-12" style={{ animation: 'vymarquee 34s linear infinite' }}>
-            {[...marqueeCities, ...marqueeCities].map((c, i) => (
+            {[...liveCities, ...liveCities].map((c, i) => (
               <span key={i} className="flex items-center gap-12 text-sm font-medium tracking-[0.18em] text-[#7E8B82]">
                 {c.toUpperCase()}
                 <span className="h-1 w-1 rounded-full bg-[#00E585]/40" />
@@ -727,7 +733,7 @@ export default function VyomLanding() {
               { v: 10000000, fmt: '1 crore', label: 'Households targeted by PM Surya Ghar for rooftop solar' },
               { v: 30, s: ' GW', label: 'Residential rooftop target by March 2027' },
               { v: 13000000, fmt: '1.3 crore', label: 'Registrations already on the national portal' },
-              { v: 3, s: ' cities', label: 'Already live on VyomAcre\u2019s marketplace map' },
+              { v: liveCities.length, s: ' cities', label: 'Already live on VyomAcre\u2019s marketplace map' },
             ].map((m) => (
               <Reveal key={m.label}>
                 <div>
@@ -776,13 +782,13 @@ export default function VyomLanding() {
                     <div className={'rounded-2xl border px-7 py-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 ' + (r.tag === 'LIVE NOW'
                       ? 'border-[#00E585]/25 bg-[#08120C]/70 hover:border-[#00E585]/50'
                       : 'border-[#182420] bg-[#08120C]/50 hover:border-[#24352B]')}>
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-start gap-3">
                         <span className={'inline-flex flex-none shrink-0 self-start rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] ' + (r.tag === 'LIVE NOW'
                           ? 'bg-[#00E585]/10 text-[#00E585]'
                           : 'bg-[#E8894E]/10 text-[#E8894E]')}>
                           {r.tag}
                         </span>
-                        <span className="text-lg font-semibold text-[#EDF3EF]">{r.title}</span>
+                        <span className="min-w-0 flex-1 text-lg font-semibold text-[#EDF3EF]">{r.title}</span>
                         <span className="ml-auto hidden font-mono text-[10px] tracking-[0.18em] text-[#E8894E]/40 sm:block">0{i + 1}</span>
                       </div>
                       <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#8A968E]">{r.desc}</p>
@@ -830,7 +836,7 @@ export default function VyomLanding() {
       </section>
 
       {/* ============ FINAL CTA ============ */}
-      <section className="relative overflow-hidden border-t border-[#121D17] px-6 py-28 sm:px-10 lg:px-16">
+      <section className="relative overflow-hidden border-t border-[#121D17] px-6 pb-40 pt-28 sm:px-10 sm:pb-28 lg:px-16">
         <GlobeCanvas />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050A08] via-transparent to-[#050A08]" />
         <div className="relative mx-auto max-w-6xl text-center">

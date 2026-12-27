@@ -259,7 +259,7 @@ export default function GeminiChatbot() {
         transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.5 }}
         onClick={isChatbotOpen ? closeChatbot : openChatbot}
         aria-label="Chat with Vyom AI assistant"
-        className="relative z-[9999] flex h-14 w-14 items-center justify-center rounded-full border border-[#00E585]/50 bg-[#0A1410] text-[#00E585] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-all hover:scale-105 hover:border-[#00E585] hover:bg-[#00E585]/10"
+        className="relative z-[9999] flex h-12 w-12 items-center justify-center rounded-full border border-[#00E585]/50 bg-[#0A1410] text-[#00E585] sm:h-14 sm:w-14 shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-all hover:scale-105 hover:border-[#00E585] hover:bg-[#00E585]/10"
       >
         <AnimatePresence mode="wait" initial={false}>
           {isChatbotOpen ? (
