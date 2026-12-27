@@ -54,3 +54,8 @@ html {
 ::-webkit-scrollbar-corner {
   background: #050A08;
 }
+
+/* The glass nav is sticky; anchor jumps and scrollIntoView must stop below it. */
+html {
+  scroll-padding-top: 96px;
+}
