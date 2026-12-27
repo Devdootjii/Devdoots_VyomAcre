@@ -291,6 +291,8 @@ export default function VyomLanding() {
   const [roofSize, setRoofSize] = useState(1200);
   const [featActive, setFeatActive] = useState(0);
   const [featHover, setFeatHover] = useState(false);
+  const [featPaused, setFeatPaused] = useState(false);
+  const pauseTimer = useRef(null);
 
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 700], [0, 140]);
@@ -321,18 +323,26 @@ export default function VyomLanding() {
   const features = [
     { icon: Satellite, title: 'Checked before it goes live', desc: 'Every listing is traced on high-resolution satellite imagery and matched against the owner\u2019s photos and declared area. Buyers trust what they see, so deals close faster.' },
     { icon: MapPin, title: 'Live marketplace map', desc: 'Verified rooftops across cities, filterable by city, roof type and area. The whole market on one screen.' },
-    { icon: ShieldCheck, title: 'Identity-protected leasing', desc: 'Owners, businesses and admins have separate roles with token-based access. Listings never expose your phone number.' },
+    { icon: ShieldCheck, title: 'Identity-protected leasing', desc: 'Owners, businesses and admins each see only what they need. Your phone number is never shown until you accept a request.' },
     { icon: Zap, title: 'AI assistant built in', desc: 'A Gemini-powered assistant answers leasing questions inside the app — in English and Hindi — around the clock.' },
     { icon: Eye, title: 'Full request transparency', desc: 'Track every request — pending, accepted, leased — with live status on the map. No black box, no middleman stories.' },
     { icon: FileCheck, title: 'Free for owners, forever', desc: 'Listing, verification and lease requests cost nothing. You keep the lease income. We earn only when the market works.' },
   ];
 
-  // Auto-advance the feature panel; pause while hovering
+  // Auto-advance the feature panel — but never while the reader is hovering,
+  // focused inside it, or has just tapped a panel (the review's "user control").
   useEffect(() => {
-    if (featHover) return undefined;
+    if (featHover || featPaused) return undefined;
     const t = setInterval(() => setFeatActive((i) => (i + 1) % features.length), 3800);
     return () => clearInterval(t);
-  }, [featHover, features.length]);
+  }, [featHover, featPaused, features.length]);
+
+  const pickFeature = (i) => {
+    setFeatActive(i);
+    setFeatPaused(true);
+    window.clearTimeout(pauseTimer.current);
+    pauseTimer.current = window.setTimeout(() => setFeatPaused(false), 12000);
+  };
 
   const comparison = [
     { label: 'Roof assessment', old: 'Agent site visit, 2–4 weeks', vyom: 'Checked on satellite imagery, same day' },
@@ -345,8 +355,8 @@ export default function VyomLanding() {
 
   const roadmap = [
     { tag: 'LIVE NOW', title: 'Checked listings', desc: 'Every new roof is traced on high-resolution satellite imagery before it goes live — the area we record is one a person measured, not an algorithm\u2019s guess.' },
-    { tag: 'LIVE NOW', title: 'Lease marketplace', desc: 'Owner listings, seeker requests, owner accept/reject flow — all live with role-based access.' },
-    { tag: 'LIVE NOW', title: 'AI assistant', desc: 'Gemini-powered chatbot answering leasing questions, with 429 auto-retry and response caching.' },
+    { tag: 'LIVE NOW', title: 'Lease marketplace', desc: 'Lease requests land in your inbox. You accept or reject each one.' },
+    { tag: 'LIVE NOW', title: 'AI assistant', desc: 'Answers your leasing questions in English and Hindi, in seconds.' },
     { tag: 'LIVE NOW', title: 'Photos, videos & digital agreements', desc: 'Owners upload photos and short videos of the roof; an accepted lease produces a printable agreement with both parties, rent, duration and signature blocks.' },
     { tag: 'LIVE NOW', title: 'Account recovery & Google sign-in', desc: 'One-time password reset links, Google sign-in, and a sign-up flow that still collects the phone number every owner needs.' },
     { tag: 'NEXT', title: 'Beyond rooftops — plots & farmland', desc: 'Open plots, farmland and commercial land on the same map, with the same check before anything is listed.' },
@@ -385,13 +395,15 @@ export default function VyomLanding() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00E585] opacity-60" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#00E585]" />
             </span>
-            <span className="text-xs font-medium text-[#93A096]">Live in production — every listing checked before it goes live</span>
+            <span className="text-xs font-medium text-[#93A096]">Every listing is satellite-checked before it goes live</span>
           </div>
 
           <h1 className="vy-head max-w-3xl text-5xl font-bold leading-[1.04] tracking-tight text-[#F4F8F5] sm:text-6xl lg:text-7xl">
-            Your roof is worth money.<br />
-            <span className="text-[#00E585]">Get it checked, then get paid.</span>
+            Your roof is worth money.
           </h1>
+          <p className="vy-head mt-3 text-2xl font-semibold tracking-tight text-[#00E585] sm:text-3xl">
+            Get it checked, then get paid.
+          </p>
 
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#A6B1A8]">
             VyomAcre connects India&rsquo;s idle rooftops with solar businesses.
@@ -425,7 +437,7 @@ export default function VyomLanding() {
         <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
           <div className="flex w-max gap-12" style={{ animation: 'vymarquee 34s linear infinite' }}>
             {[...marqueeCities, ...marqueeCities].map((c, i) => (
-              <span key={i} className="flex items-center gap-12 text-sm font-medium tracking-[0.18em] text-[#4E5B52]">
+              <span key={i} className="flex items-center gap-12 text-sm font-medium tracking-[0.18em] text-[#7E8B82]">
                 {c.toUpperCase()}
                 <span className="h-1 w-1 rounded-full bg-[#00E585]/40" />
               </span>
@@ -516,7 +528,9 @@ export default function VyomLanding() {
 
           <Reveal delay={0.1}>
             <div className="rounded-3xl border border-[#182420] bg-[#08120C] p-8 sm:p-10">
-              <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7E8B82]">Your city</label>
+              <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7E8B82]">
+                Your city <span className="normal-case tracking-normal text-[#7E8B82]">— for the estimate</span>
+              </label>
               <div className="mt-3 flex flex-wrap gap-2">
                 {Object.keys(cities).map((c) => (
                   <button
@@ -543,7 +557,7 @@ export default function VyomLanding() {
                 onChange={(e) => setRoofSize(Number(e.target.value))}
                 className="mt-4 w-full accent-[#00E585]"
               />
-              <div className="mt-1 flex justify-between text-[11px] text-[#5E6B62]">
+              <div className="mt-1 flex justify-between text-[11px] text-[#7E8B82]">
                 <span>300 sq ft</span><span>5,000 sq ft</span>
               </div>
 
@@ -551,7 +565,7 @@ export default function VyomLanding() {
                 <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7E8B82]">Estimated lease income</div>
                 <div className="mt-2 vy-head text-5xl font-bold tracking-tight text-[#00E585]">
                   <Counter to={yearly} prefix="₹" key={city + '-' + roofSize} duration={0.7} />
-                  <span className="text-lg font-medium text-[#93A096]"> / year</span>
+                  <span className="whitespace-nowrap text-lg font-medium text-[#93A096]"> /&nbsp;year</span>
                 </div>
                 <div className="mt-2 text-sm text-[#7E8B82]">
                   About <span className="text-[#D7E2DA]">₹{monthly.toLocaleString('en-IN')}</span> per month · estimate only
@@ -561,7 +575,7 @@ export default function VyomLanding() {
               <a href="/signup" className="mt-8 block rounded-xl bg-[#00E585] py-3.5 text-center text-base font-semibold text-[#04160C] transition-transform hover:scale-[1.02]">
                 List your roof — get real offers
               </a>
-              <p className="mt-4 text-center text-xs leading-relaxed text-[#5E6B62]">
+              <p className="mt-4 text-center text-xs leading-relaxed text-[#7E8B82]">
                 Estimate based on typical Indian solar rooftop lease rates (~₹2.5/sq ft/month, city-adjusted). Actual offers depend on shading, orientation and buyer.
               </p>
             </div>
@@ -575,7 +589,7 @@ export default function VyomLanding() {
           <Reveal>
             <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">Why VyomAcre</div>
             <h2 className="mt-4 max-w-2xl vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
-              Built like infrastructure, not like a listing site
+              Every roof is checked before a buyer sees it
             </h2>
           </Reveal>
         </div>
@@ -591,7 +605,10 @@ export default function VyomLanding() {
             return (
               <button
                 key={f.title}
-                onClick={() => setFeatActive(i)}
+                onClick={() => pickFeature(i)}
+                onFocus={() => setFeatPaused(true)}
+                onBlur={() => setFeatPaused(false)}
+                aria-expanded={active}
                 className={'relative flex flex-col overflow-hidden rounded-2xl border p-6 text-left transition-all duration-500 ease-out ' + (active
                   ? 'flex-[3.4] border-[#00E585]/40 bg-[#08120C]'
                   : 'flex-[0.5] border-[#182420] bg-[#08120C]/50 hover:border-[#00E585]/25')}
@@ -605,7 +622,10 @@ export default function VyomLanding() {
                   <p className="mt-2 max-w-md text-sm leading-relaxed text-[#8A968E]">{f.desc}</p>
                 </div>
                 {!active && (
-                  <span className="vy-head mt-auto text-xs font-semibold tracking-[0.12em] text-[#5E6B62]">0{i + 1}</span>
+                  <span className="mt-auto pt-4 text-left">
+                    <span className="vy-head block text-xs font-semibold tracking-[0.12em] text-[#7E8B82]">0{i + 1}</span>
+                    <span className="mt-1 block text-[13px] font-medium leading-snug text-[#C9D6CD]">{f.title}</span>
+                  </span>
                 )}
               </button>
             );
@@ -627,13 +647,19 @@ export default function VyomLanding() {
               </div>
             ))}
           </div>
-          <div className="mt-4 flex justify-center gap-2">
+          <div className="mt-2 flex justify-center">
             {features.map((f, i) => (
               <button
                 key={f.title}
-                onClick={() => setFeatActive(i)}
-                className={'h-1.5 rounded-full transition-all ' + (i === featActive ? 'w-7 bg-[#00E585]' : 'w-1.5 bg-[#24352B]')}
-              />
+                onClick={() => pickFeature(i)}
+                aria-label={`Show ${f.title}`}
+                aria-current={i === featActive}
+                className="flex h-11 w-11 items-center justify-center"
+              >
+                <span
+                  className={'h-1.5 rounded-full transition-all ' + (i === featActive ? 'w-7 bg-[#00E585]' : 'w-1.5 bg-[#24352B]')}
+                />
+              </button>
             ))}
           </div>
         </div>
@@ -641,7 +667,7 @@ export default function VyomLanding() {
 
       {/* ============ COMPARISON ============ */}
       <section className="border-t border-[#121D17] px-6 py-24 sm:px-10 lg:px-16">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <Reveal>
             <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">The difference</div>
             <h2 className="mt-4 vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
@@ -650,7 +676,8 @@ export default function VyomLanding() {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <div className="mt-12 overflow-hidden rounded-2xl border border-[#182420]">
+            {/* desktop — three columns */}
+            <div className="mt-12 hidden overflow-hidden rounded-2xl border border-[#182420] sm:block">
               <div className="grid grid-cols-3 border-b border-[#182420] bg-[#08120C] px-6 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#7E8B82]">
                 <span />
                 <span>Broker route</span>
@@ -661,6 +688,23 @@ export default function VyomLanding() {
                   <span className="pr-3 font-medium text-[#D7E2DA]">{row.label}</span>
                   <span className="flex items-start gap-2 pr-3 text-[#8A968E]"><X size={15} className="mt-0.5 flex-none text-[#B05252]" />{row.old}</span>
                   <span className="flex items-start gap-2 text-[#C9D6CD]"><Check size={15} className="mt-0.5 flex-none text-[#00E585]" />{row.vyom}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* mobile — three columns do not fit in 350px, so each row becomes a card */}
+            <div className="mt-10 space-y-4 sm:hidden">
+              {comparison.map((row) => (
+                <div key={row.label} className="rounded-2xl border border-[#182420] bg-[#08120C] p-5">
+                  <div className="text-sm font-semibold text-[#F4F8F5]">{row.label}</div>
+                  <div className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-[#8A968E]">
+                    <X size={15} className="mt-0.5 flex-none text-[#B05252]" />
+                    <span><span className="text-[#7E8B82]">Broker: </span>{row.old}</span>
+                  </div>
+                  <div className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-[#C9D6CD]">
+                    <Check size={15} className="mt-0.5 flex-none text-[#00E585]" />
+                    <span><span className="text-[#00E585]">VyomAcre: </span>{row.vyom}</span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -696,7 +740,7 @@ export default function VyomLanding() {
             ))}
           </div>
           <Reveal delay={0.1}>
-            <p className="mt-10 border-t border-[#121D17] pt-6 text-xs text-[#5E6B62]">
+            <p className="mt-10 border-t border-[#121D17] pt-6 text-xs text-[#7E8B82]">
               Sources: PIB cabinet approval, Feb 2024 · IEEFA analysis of PMSGY, Oct 2024 · CEEW residential rooftop solar study
             </p>
           </Reveal>
@@ -706,7 +750,7 @@ export default function VyomLanding() {
       {/* ============ ROADMAP (floating panels) ============ */}
       <section className="relative overflow-hidden border-t border-[#121D17] px-6 py-24 sm:px-10 lg:px-16">
         <div className="vy-float pointer-events-none absolute right-[6%] top-[16%] h-64 w-64 rounded-full bg-[#00E585]/[0.04] blur-3xl" style={{ animationDelay: '1.3s' }} />
-        <div className="relative mx-auto max-w-4xl">
+        <div className="relative mx-auto max-w-6xl">
           <Reveal>
             <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">Where we are</div>
             <h2 className="mt-4 max-w-2xl vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
@@ -733,7 +777,7 @@ export default function VyomLanding() {
                       ? 'border-[#00E585]/25 bg-[#08120C]/70 hover:border-[#00E585]/50'
                       : 'border-[#182420] bg-[#08120C]/50 hover:border-[#24352B]')}>
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] ' + (r.tag === 'LIVE NOW'
+                        <span className={'inline-flex flex-none shrink-0 self-start rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] ' + (r.tag === 'LIVE NOW'
                           ? 'bg-[#00E585]/10 text-[#00E585]'
                           : 'bg-[#E8894E]/10 text-[#E8894E]')}>
                           {r.tag}
@@ -753,7 +797,7 @@ export default function VyomLanding() {
 
       {/* ============ FAQ ============ */}
       <section className="border-t border-[#121D17] bg-[#071009] px-6 py-24 sm:px-10 lg:px-16">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-6xl">
           <Reveal>
             <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8894E]">Questions</div>
             <h2 className="mt-4 vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
@@ -789,7 +833,7 @@ export default function VyomLanding() {
       <section className="relative overflow-hidden border-t border-[#121D17] px-6 py-28 sm:px-10 lg:px-16">
         <GlobeCanvas />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050A08] via-transparent to-[#050A08]" />
-        <div className="relative mx-auto max-w-4xl text-center">
+        <div className="relative mx-auto max-w-6xl text-center">
           <h2 className="vy-head text-4xl font-bold leading-tight tracking-tight text-[#F4F8F5] sm:text-6xl">
             India&rsquo;s rooftops are idle.<br />
             <span className="text-[#00E585]">Put yours to work.</span>
@@ -805,9 +849,9 @@ export default function VyomLanding() {
               Explore the map <ArrowRight size={17} />
             </a>
           </div>
-          <p className="mt-14 inline-flex items-center gap-2 text-xs text-[#5E6B62]">
+          <p className="mt-14 inline-flex items-center gap-2 text-xs text-[#7E8B82]">
             <Globe size={13} className="text-[#00E585]/60" />
-            Powered by Gemini AI · Live in production · Made in Lucknow
+            Built in Lucknow · Made for India&rsquo;s rooftops
           </p>
         </div>
       </section>

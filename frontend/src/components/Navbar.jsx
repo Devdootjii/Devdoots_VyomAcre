@@ -89,7 +89,8 @@ const Navbar = () => {
 
   const navLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Properties', path: '/properties' },
+    // The map is where a solar developer starts — name it after them.
+    { name: 'For solar businesses', path: '/properties' },
   ];
   if (isLoggedIn && user?.role === 'owner') {
     navLinks.push(
@@ -174,7 +175,7 @@ const Navbar = () => {
                     className={
                       'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ' +
                       (active
-                        ? 'bg-[#00E585]/10 text-[#00E585]'
+                        ? 'text-[#F4F8F5]'
                         : 'text-[#93A096] hover:text-[#F4F8F5]')
                     }
                   >
@@ -223,7 +224,7 @@ const Navbar = () => {
             {/* Mobile toggle */}
             <button
               type="button"
-              className="rounded-lg p-2 text-[#D7E2DA] md:hidden"
+              className="rounded-lg p-3 text-[#D7E2DA] md:hidden"
               onClick={() => setIsOpen((value) => !value)}
               aria-label="Toggle navigation"
             >

@@ -124,7 +124,7 @@ export default function GeminiChatbot() {
   };
 
   return (
-    <div className="no-print fixed bottom-5 right-5 z-[9999] flex flex-col items-end sm:bottom-6 sm:right-6">
+    <div className="no-print fixed bottom-24 right-4 z-[9999] flex flex-col items-end sm:bottom-24 sm:right-6">
 
       {/* Backdrop — panel ke bahar kahin bhi click karo, chat band */}
       {isChatbotOpen && (
@@ -259,7 +259,7 @@ export default function GeminiChatbot() {
         transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.5 }}
         onClick={isChatbotOpen ? closeChatbot : openChatbot}
         aria-label="Chat with Vyom AI assistant"
-        className="relative z-[9999] flex h-14 w-14 items-center justify-center rounded-full bg-[#00E585] text-[#04160C] shadow-[0_10px_35px_rgba(0,229,133,0.35)] transition-transform hover:scale-105"
+        className="relative z-[9999] flex h-14 w-14 items-center justify-center rounded-full border border-[#00E585]/50 bg-[#0A1410] text-[#00E585] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-all hover:scale-105 hover:border-[#00E585] hover:bg-[#00E585]/10"
       >
         <AnimatePresence mode="wait" initial={false}>
           {isChatbotOpen ? (
@@ -280,7 +280,7 @@ export default function GeminiChatbot() {
               exit={{ rotate: -15, opacity: 0 }}
               transition={{ duration: 0.18 }}
             >
-              <RobotFace size={30} body="#04160C" accent="#00E585" thinking={isLoading} />
+              <RobotFace size={30} body="#00E585" accent="#04160C" thinking={isLoading} />
             </motion.span>
           )}
         </AnimatePresence>
