@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # in this order: groq, openrouter, gemini.
     AI_PROVIDER: str = ""            # groq | openrouter | gemini | ""
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "openai/gpt-oss-120b"   # llama-3.3-70b-versatile was retired 16 Aug 2026
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_MODEL: str = "meta-llama/llama-3.3-70b-instruct:free"
 
