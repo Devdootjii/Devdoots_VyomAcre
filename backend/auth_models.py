@@ -59,5 +59,14 @@ class User(Base):
         DateTime(timezone=True), nullable=True
     )
 
+    # --- DPDP Act 2023 consent (Dec 2026) ---
+    # The moment the user ticked the consent box at sign-up, and which version
+    # of the privacy notice they agreed to. Both are NULL for accounts created
+    # before the checkbox existed.
+    consent_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    consent_version: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email} role={self.role}>"

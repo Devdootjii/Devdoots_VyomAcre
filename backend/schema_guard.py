@@ -54,6 +54,9 @@ ADDED_COLUMNS = [
     # Manual verification (Dec 2026)
     ("roof_listings", "measured_area_sqft", "DOUBLE PRECISION"),
     ("roof_listings", "verified_by", "VARCHAR(255)"),
+    # DPDP Act consent (Dec 2026)
+    ("users", "consent_at", "TIMESTAMP WITH TIME ZONE"),
+    ("users", "consent_version", "VARCHAR(20)"),
 ]
 
 

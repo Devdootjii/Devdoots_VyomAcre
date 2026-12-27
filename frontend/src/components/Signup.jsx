@@ -90,6 +90,28 @@ const ROLES = [
   },
 ];
 
+function ConsentBox({ checked, onChange }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#1C2A22] bg-[#0A1410] p-3.5 text-left">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 h-4 w-4 flex-none accent-[#00E585]"
+      />
+      <span className="text-[11px] leading-relaxed text-[#93A096]">
+        I agree to the{' '}
+        <Link to="/privacy" className="text-[#00E585] underline underline-offset-2">
+          Privacy Policy
+        </Link>{' '}
+        and give my consent for VyomAcre to store my name, email, phone number and rooftop details,
+        and to share my phone number with a business only after I accept its lease request. I can
+        ask for my data to be corrected or deleted at any time.
+      </span>
+    </label>
+  );
+}
+
 export default function SignUp() {
   const navigate = useNavigate();
 
@@ -105,6 +127,8 @@ export default function SignUp() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  // DPDP Act 2023 — the account is only created once this is ticked.
+  const [consent, setConsent] = useState(false);
   // Set when Google verified an email that has no account yet. Holds the
   // short-lived token; the phone number is the one thing Google cannot give us.
   const [googleSignup, setGoogleSignup] = useState(null);
@@ -147,12 +171,17 @@ export default function SignUp() {
       setError('Please enter a valid 10-digit phone number.');
       return;
     }
+    if (!consent) {
+      setError('Please tick the consent box — we need your permission to store your details.');
+      return;
+    }
     setGoogleBusy(true);
     try {
       const response = await completeGoogleSignup({
         signup_token: googleSignup.signup_token,
         phone: googlePhone,
         role: googleRole,
+        consent: true,
       });
       const user = response?.data?.user || response?.user;
       if (user?.role === 'owner') navigate('/owner-dashboard');
@@ -191,10 +220,15 @@ export default function SignUp() {
       return;
     }
 
+    if (!consent) {
+      setError('Please tick the consent box — we need your permission to store your details.');
+      return;
+    }
+
     try {
       setLoading(true);
 
-      const result = await signupUser(formData);
+      const result = await signupUser({ ...formData, consent: true });
 
       const token = result?.data?.token;
       const user = result?.data?.user;
@@ -362,6 +396,8 @@ export default function SignUp() {
                   </div>
                 </div>
 
+                <ConsentBox checked={consent} onChange={setConsent} />
+
                 <button
                   type="button"
                   onClick={finishGoogleSignup}
@@ -487,6 +523,8 @@ export default function SignUp() {
                   })}
                 </div>
               </div>
+
+              <ConsentBox checked={consent} onChange={setConsent} />
 
               <button
                 type="submit"
