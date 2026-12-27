@@ -127,7 +127,7 @@ const Navbar = () => {
             (isOpen ? 'rounded-[26px] ' : 'rounded-full ') +
             (scrolled
               ? // scrolled: the glass bar pops out and stays
-                'border-[#1C2A22]/80 bg-[#08120C]/92 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
+                'border-[#1C2A22]/80 bg-[#08120C] shadow-[0_18px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
               : // top of the page: invisible container, only the contents show
                 'border-transparent bg-transparent shadow-none backdrop-blur-0')
           }

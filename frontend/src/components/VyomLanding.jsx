@@ -462,8 +462,10 @@ export default function VyomLanding() {
             { v: 2, s: ' min', label: 'To list a roof on VyomAcre' },
           ].map((st) => (
             <Reveal key={st.label}>
-              <div className="vy-head text-4xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
+              <div className="min-w-0">
+              <div className="vy-head text-3xl font-bold tracking-tight text-[#F4F8F5] sm:text-5xl">
                 <Counter to={st.v} prefix={st.prefix || ''} suffix={st.s} />
+              </div>
               </div>
               <div className="mt-2 max-w-[210px] text-sm leading-relaxed text-[#7E8B82]">{st.label}</div>
             </Reveal>
