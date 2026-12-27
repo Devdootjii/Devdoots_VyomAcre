@@ -129,7 +129,7 @@ export default function Footer() {
 
           {/* Platform */}
           <div>
-            <h3 className="text-[11px] font-semibold tracking-[0.2em] text-[#5E6B62]">PLATFORM</h3>
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] text-[#7E8B82]">PLATFORM</h3>
             <ul className="mt-6 space-y-3.5">
               {platformLinks.map((item) => (
                 <li key={item.path}>
@@ -146,7 +146,7 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="text-[11px] font-semibold tracking-[0.2em] text-[#5E6B62]">COMPANY</h3>
+            <h3 className="text-[11px] font-semibold tracking-[0.2em] text-[#7E8B82]">COMPANY</h3>
             <ul className="mt-6 space-y-3.5">
               {companyLinks.map((item) => (
                 <li key={item.path}>
@@ -168,14 +168,14 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="flex flex-col gap-4 text-xs sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
-            <span className="text-[#5E6B62]">© 2026 VyomAcre. All rights reserved.</span>
+            <span className="text-[#7E8B82]">© 2026 VyomAcre. All rights reserved.</span>
             <span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-[#24352B] sm:block" />
-            <span className="text-[#5E6B62]">
+            <span className="text-[#7E8B82]">
               Built by <span className="text-[#93A096]">Team Devdoots</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-[#5E6B62]">
+          <div className="flex items-center gap-2 text-[#7E8B82]">
             <span className="font-mono text-[10px] uppercase tracking-[0.14em]">VYOM // SYSTEM</span>
             <span className="h-1 w-1 rounded-full bg-[#00E585]/60 shadow-[0_0_6px_rgba(0,229,133,0.5)]" />
             <span className="text-[10px] uppercase tracking-[0.14em]">Active</span>
