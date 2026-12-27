@@ -107,9 +107,17 @@ export default function GeminiChatbot() {
       }
     } catch (error) {
       console.error('[VyomAcre AI] Network error:', error);
+      // The backend explains itself (rate limit, assistant down) — show that
+      // instead of blaming the network when the server did answer.
+      const serverMessage = error?.response?.data?.message;
       setMessages((prev) => [
         ...prev,
-        { role: 'ai', text: 'नेटवर्क में कोई समस्या है या VyomAcre सर्वर सो रहा है (cold start) — ek baar backend URL browser me kholo, phir dobara try karo.' },
+        {
+          role: 'ai',
+          text: serverMessage
+            ? serverMessage
+            : 'नेटवर्क में कोई समस्या है या VyomAcre सर्वर सो रहा है (cold start) — ek baar backend URL browser me kholo, phir dobara try karo.',
+        },
       ]);
     } finally {
       setIsLoading(false);
