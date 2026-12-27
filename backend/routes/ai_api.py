@@ -83,11 +83,22 @@ class AskRequest(BaseModel):
     context: str = Field(default="vyomacre", max_length=200)
 
 
+# Groq sits behind Cloudflare, which blocks the default "Python-urllib/3.x"
+# agent with HTTP 403 and error code 1010 before the request ever reaches the
+# API. A plain, honest agent name gets through.
+_UA = "VyomAcre-Assistant/1.0 (+https://devdoots-vyom-acre-nine.vercel.app)"
+
+
 def _post_json(url: str, payload: dict, headers: dict, timeout: int = 25) -> dict:
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", **headers},
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": _UA,
+            **headers,
+        },
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
